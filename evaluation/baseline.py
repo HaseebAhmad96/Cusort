@@ -9,6 +9,8 @@ import statistics
 import time
 from pathlib import Path
 
+from evaluation.local import RUNTIME, local_model
+
 DATA = Path(__file__).with_name("cases.csv")
 MODEL_SHA = "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db"
 INTENTS = [
@@ -63,7 +65,10 @@ def evaluate(case: dict[str, str], model) -> dict:
         messages=messages(case),
         temperature=0,
         max_tokens=96,
-        response_format={"type": "json_object", "schema": SCHEMA},
+        response_format={
+            "type": "json_schema",
+            "json_schema": {"name": "decision", "schema": SCHEMA},
+        },
     )
     elapsed = time.perf_counter() - start
     choice = result["choices"][0]
@@ -119,29 +124,19 @@ def main() -> None:
     cases = load_cases(args.split)[: args.limit]
     if not args.model.is_file() or sha(args.model) != MODEL_SHA:
         parser.error("Missing or mismatched Qwen GGUF. See docs/EVALUATION.md.")
-    import llama_cpp
-
-    model = llama_cpp.Llama(
-        model_path=str(args.model),
-        n_ctx=1024,
-        n_threads=4,
-        n_threads_batch=4,
-        n_gpu_layers=0,
-        seed=42,
-        verbose=False,
-    )
     folder = Path("results")
     folder.mkdir(exist_ok=True)
     path = folder / f"{args.split}-{time.time_ns()}.jsonl"
     rows = []
-    with path.open("x", encoding="utf-8") as stream:
+    with local_model(args.model) as model, path.open("x", encoding="utf-8") as stream:
         print(
             json.dumps(
                 {
                     "split": args.split,
                     "count": len(cases),
                     "data": sha(DATA),
-                    "runtime": llama_cpp.__version__,
+                    "runtime": RUNTIME,
+                    "adapter": sha(Path(__file__).with_name("local.py")),
                     "model": MODEL_SHA,
                     "code": sha(Path(__file__)),
                 }
