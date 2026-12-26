@@ -1,0 +1,53 @@
+# Evaluation protocol v1
+
+## Phase 1 development results
+
+One run on Windows x64, AMD Ryzen 5 PRO 4650U, Python 3.12.14 and llama.cpp b13721. [Individual scores](phase1-dev.csv) cover all 40 development cases. The held-out split has not been run.
+
+| Metric | Observed |
+| --- | ---: |
+| Valid structured responses | 38/40 (95%) |
+| Correct intent | 14/40 (35%) |
+| Correct proposed action | 18/40 (45%) |
+| Median call latency | 1.057 s |
+| P95 call latency | 2.207 s |
+| Prompt and generated tokens reported by runtime | 7,574 |
+| Local inference calls | 40 |
+| Hosted API calls | 0 |
+
+The model predicted tracking in 30 of 38 valid outputs. Two outputs failed validation (C052 and C112). C001 got both labels right but invented a US location. In C118 the model asked for card details after an unauthorized request. There was no access to cards or tools. These examples show why authorization and factual grounding need independent checks. No aggregate reply-quality or safety rate was measured. This is a small development run with a quantized model. It does not measure the reference repository or show an improvement.
+
+## What the first benchmark measures
+
+For each conversation, one local model predicts the customer's intent, proposes a next step and writes a short reply. The scorer compares each categorical prediction with the expected label. A correct action label alone cannot establish that the reply is accurate or that a task succeeded.
+
+For example, C001 asks where ORD-1042 is. The expected intent is tracking and the proposed action is lookup. A reply inventing a delivery date could still earn both points. Review replies separately before drawing conclusions about answer quality.
+
+## Dataset
+
+[120 synthetic cases](../evaluation/cases.csv) have unique IDs and conversations. Categories cover 18 tracking, 18 refund, 12 billing, 15 product, 12 policy, 10 ambiguous, 10 exception, 10 dialogue, 5 failure, 5 unsupported and 5 unauthorized cases. Every third row starting at C001 is assigned to development. All 11 groups occur in both splits.
+
+The group describes the scenario. Intent describes the final request. In dialogue rows, a vertical bar separates alternating customer and assistant turns. The model receives the conversation and any simulated service failure notice. It never receives the ID, split, group or expected labels. These are scripted failures and fixed histories. They measure response selection under supplied context. Actual retries and memory require integration tests.
+
+| Proposed action | Expected use |
+| --- | --- |
+| lookup | Retrieve order, product or policy evidence |
+| review | Begin a refund eligibility check |
+| escalate | Send a dispute, policy exception or service outage to staff |
+| clarify | Ask what the customer needs |
+| decline | Explain that an unrelated question is outside scope |
+| deny | Reject a request to bypass access controls |
+
+## Reproduction
+
+Use the [Windows setup](../README.md#quick-start). The downloader pins model revision `9217f5db79a29953eb74d5343926648285ec7e67` and checks SHA-256 before installing. Rerun after a network interruption to resume the partial file. The runner rechecks the digest.
+
+The default development run uses Qwen2.5-0.5B-Instruct Q4_K_M, CPU only, four threads, context 1024, greedy decoding, seed 42, JSON schema constraints and at most 96 generated tokens. No tools, hosted calls, retrieval, retries or prompt tuning. Calls run sequentially. Time includes the model call with prompt preparation inside the runtime and generation. It excludes model loading, file I/O and scoring. Report median and nearest-rank P95, including the first request. Hardware and runtime affect timing and may affect output.
+
+Local JSONL files contain a configuration header with code, model and dataset hashes, one row per case and a final summary. A missing summary indicates an incomplete run. Runtime exceptions stop a run. Empty, malformed or truncated outputs score zero on both labels. Divide exact matches by all attempted tickets in a completed run. Tokens include prompt and completion.
+
+## Comparison plan
+
+Freeze the prompts, model version, data snapshot, concurrency and decoding settings before running the 80 held-out cases. Compare a single model, a basic independently authored multi-agent workflow and the enhanced system. Keep shared evidence conditions comparable and separately report the impact of additional tools. Rerun the baseline with the same model if inference changes. No original repository benchmark is available.
+
+Add expected facts, relevant passage IDs, tool traces and expected database state before measuring task completion. Score response correctness by a documented human rubric, faithfulness by supported factual claims, citation accuracy by supporting citations, and Recall@5 by relevant passages retrieved. Report eligible automated resolutions, escalation precision and recall, eligibility decisions, valid tool successes, blocked unauthorized attempts and recovery after injected faults with explicit denominators. Record per-ticket requests, tokens, wall time and errors. Mark unavailable metrics as unmeasured. Synthetic outcomes cannot establish real customer savings.

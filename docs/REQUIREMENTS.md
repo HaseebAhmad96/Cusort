@@ -1,0 +1,24 @@
+# Product requirements
+
+Cusort serves a simulated online shop. A customer needs a correct answer or a recorded next step. A support representative needs enough evidence to decide pending cases.
+
+## MVP acceptance criteria
+
+| Journey | Observable result |
+| --- | --- |
+| Track an order | Return the authenticated customer's shipment status. Reject cross-customer reads without revealing order existence. |
+| Ask about products or policies | Retrieve approved evidence, cite supporting passages and ask for clarification or abstain on insufficient evidence. |
+| Request a refund | Check ownership, payment and return conditions in code. Create one pending request per idempotency key. Only authorized staff can record a decision after revalidation. |
+| Follow up | Restore customer-scoped history and ticket status across restarts. A second session cannot access another customer's records. |
+| Handle failures | Report unavailable evidence honestly. Escalate disputes and policy exceptions. Never fabricate a successful action. |
+| Observe operations | A React dashboard shows chat, actual workflow events, tickets and pending decisions. Measure outcomes with the evaluation suite. |
+
+## Constraints
+
+Use synthetic customers, products, payments, shipments, orders, refunds and tickets only. No live payment integration. Validate input and structured model outputs. Keep secrets server-side. Separate user text and retrieved content from privileged instructions. Enforce role checks, audit writes, cap rate and token use, bound timeouts and retries, and test negative paths.
+
+Spend PKR 0. Any mandatory card, billing activation, paid fallback or unverified usage policy blocks service adoption. Recheck each service before deployment. Record reproducible results and limitations.
+
+## Phase 1 acceptance
+
+Freeze 120 labeled conversations in 11 categories, with disjoint 40/80 splits. Test label isolation, malformed output handling and scoring. Run a local single-model development benchmark with recorded conditions. Reserve held-out evaluation for the comparison phase.
