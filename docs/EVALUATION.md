@@ -46,6 +46,12 @@ The default development run uses Qwen2.5-0.5B-Instruct Q4_K_M, CPU only, four th
 
 Local JSONL files contain a configuration header with code, model and dataset hashes, one row per case and a final summary. A missing summary indicates an incomplete run. Runtime exceptions stop a run. Empty, malformed or truncated outputs score zero on both labels. Divide exact matches by all attempted tickets in a completed run. Tokens include prompt and completion.
 
+## Phase 4 verification
+
+All 60 tests passed with PostgreSQL enabled. The chat integration matrix made 22 requests with a test-only allowance of 25 and confirmed zero classifier calls for explicit references. The normal limit remains ten. Live HTTP checks separately covered all five tools, the exact 30-day deadline, expiry, dispute guidance and an order hidden from a second shopper. These checks establish behavior on selected fixtures only.
+
+The local classifier treated a general return-policy question as a refund inquiry. The reviewed refund reply now explains the window and approval conditions. Generic policy classification remains fallible. No new accuracy estimate, retrieval score, real escalation or automated resolution rate was measured. The 80 held-out scenarios remain unrun.
+
 ## Comparison plan
 
 Phase 2 integration checks used a live local server. Tracking, refund and restricted examples returned the expected labels and reviewed replies. Blank input returned HTTP 422. These checks verify wiring only. They do not estimate accuracy, test real authorization or change the Phase 1 measurements.

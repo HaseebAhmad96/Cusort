@@ -9,3 +9,5 @@ Phase 1 adds original synthetic cases, an offline benchmark runner, deterministi
 Phase 2 adds the FastAPI service, validated classifier interface, local Qwen integration, reviewed reply templates, inference limits, offline Swagger UI and API tests. The original Phase 1 benchmark and its frozen data remain unchanged.
 
 Phase 3 adds the Compose database, separate local credentials, SQLAlchemy metadata, Alembic migration, deterministic shop fixture, customer-scoped read transactions and integration tests on disposable PostgreSQL databases.
+
+Phase 4 connects chat to five read-only tools. It adds typed results, deterministic reference routing, demo bearer identities, refund eligibility rules, a pending-request uniqueness constraint, expanded fixtures and tests for isolation, failure and time boundaries.

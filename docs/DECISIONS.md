@@ -28,6 +28,12 @@ Use [PostgreSQL](https://www.postgresql.org/about/licence/) in the existing [per
 
 SQLAlchemy Core keeps joins and transactions explicit. Alembic owns versioned schema changes. Keep purchase prices on order items so changing the catalog cannot change an old order. Separate maintenance and read credentials. Transaction-local identity and row policies help prevent accidental cross-customer reads. The trusted backend still needs to authenticate callers before selecting a customer.
 
+## Phase 4 controlled lookups
+
+Use explicit references and a small keyword router for the five read tools. This saves a model call and keeps SQL and identities under application control. It trades away flexibility for ambiguous or compound requests. Two local bearer tokens stand in for authenticated customers. They are suitable only for a loopback demo.
+
+Use the approved 30-day policy with a fixed UTC simulation clock, inclusive deadline, captured payment and human approval. A dispute always needs human review. Treat uncertain payment or delivery histories conservatively. A PostgreSQL partial unique index protects against concurrent pending duplicates with distinct idempotency keys. No ticket, approval or refund is created by these checks.
+
 ## Infrastructure remains provisional
 
 Check provider terms, regional access, signup, limits and licensing before adopting external services. Vercel Hobby, Neon, Render and hosted inference are candidates only. Benchmark cold starts, bundle size, connection limits and request duration before committing to a host.

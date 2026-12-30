@@ -4,7 +4,11 @@
 
 Cusort is an independent AI engineering portfolio project by Haseeb Ahmad. The planned application will track simulated orders, answer policy questions with citations and route refund requests for human approval.
 
-The current release includes a **local FastAPI demo**, a synthetic PostgreSQL shop and a separate single-model benchmark. The API classifies one message and returns reviewed guidance. The database can be tested independently. Chat integration, approval workflows and transaction tools are planned. Use synthetic data only.
+The **local FastAPI demo** now checks orders, shipments, stock, payment status and refund eligibility against a synthetic PostgreSQL shop. No tool writes financial records or approves requests. Use synthetic data only.
+
+## Try an order lookup
+
+Follow the [five-tool walkthrough](docs/TOOLS.md) to start the database and API and generate local demo tokens. Ask **Track ORD-1042** as CUS-011 to see the shipment. Then ask **Refund ORD-2042** to check a return exactly at the 30-day limit. Explicit reference lookups work without model downloads.
 
 ## Try customer isolation
 
@@ -36,7 +40,7 @@ Expand-Archive .models/llama.zip .models/llama -Force
 
 ## Start the local API
 
-From the project root, start one worker and wait for startup to finish.
+For general classification only, use the model setup above. For order or product lookups, complete the [database and token setup](docs/TOOLS.md#local-walkthrough) first. Start one worker from the project root.
 
 ```powershell
 .venv\Scripts\python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --no-access-log
@@ -46,10 +50,10 @@ Open [Swagger UI](http://127.0.0.1:8000/docs) or try a synthetic message in a se
 
 ```powershell
 Invoke-RestMethod http://127.0.0.1:8000/health
-Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/v1/chat -ContentType 'application/json' -Body '{"message":"Where is order ORD-1042?"}'
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/v1/chat -ContentType 'application/json' -Body '{"message":"What is your return policy?"}'
 ```
 
-Stop with Ctrl+C. Keep this unauthenticated demo on loopback. Health reports API liveness even if model startup fails. For HTTP 503, verify the files above and restart. See [API behavior and limits](docs/ARCHITECTURE.md#phase-2-local-api).
+Stop with Ctrl+C. Keep this demo on loopback. Health reports API liveness independently of the model and database. See [API behavior and limits](docs/ARCHITECTURE.md#phase-2-local-api).
 
 ## Reproduce the Phase 1 benchmark
 

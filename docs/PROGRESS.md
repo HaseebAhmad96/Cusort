@@ -22,6 +22,13 @@
 - All 41 tests passed with the PostgreSQL suite enabled. Alembic reported no metadata drift. Verified downgrade and upgrade on a temporary database and confirmed its removal.
 - See [database setup and limitations](DATABASE.md). The API still uses reviewed replies. No hosted service, real data or live payments were introduced.
 
+## Phase 4 complete
+
+- Added five database-backed [read tools](TOOLS.md) to chat. Local demo tokens bind requests to two synthetic shoppers. General questions still use the local classifier.
+- Applied revision 0002 and extended the verified shop snapshot from 228 to 420 rows. Rerunning the seed preserved counts. The eligibility check uses a fixed demo clock and never submits or approves refunds.
+- Passed 60 tests with PostgreSQL enabled. Live HTTP checks covered all tools, both shoppers and the generic model path. The temporary API stopped after verification.
+- Disputes and eligible returns require human review. Actual tickets, approvals and financial writes remain out of scope. Demo tokens are local credentials only.
+
 ## Next gate
 
-Await explicit Phase 4 approval for controlled order and shipment lookup, inventory checks and deterministic refund eligibility. Define the synthetic policy and test-time clock first. Defer sensitive actions and human approval to their own gate.
+Await explicit Phase 5 approval for a synthetic knowledge base and retrieval evaluation. Compare keyword, semantic and hybrid retrieval before adding reranking. Require citations and abstention on insufficient evidence.

@@ -1,6 +1,6 @@
 # Local shop database
 
-Phase 3 gives later tools a reproducible source of order facts. Chat has no database access yet. These instructions use PowerShell from the project root, the Python 3.12 environment in the [quick start](../README.md#quick-start) and Docker Compose with Linux containers.
+The shop supports [read-only chat tools](TOOLS.md). These instructions use PowerShell from the project root, the Python 3.12 environment in the [quick start](../README.md#quick-start) and Docker Compose with Linux containers.
 
 ## First start
 
@@ -53,16 +53,16 @@ The second result looks the same as a missing order. Applications must avoid dis
 | --- | ---: | --- |
 | customers | 12 | Synthetic aliases, no contact details |
 | products | 12 | Shared prices and stock including an unavailable item |
-| orders | 48 | Four statuses per shopper |
-| order_items | 60 | Quantity and purchase-time price per product |
-| payments | 48 | Simulated amounts and statuses without payment credentials |
-| shipments | 24 | Demo tracking codes, shipping and delivery times |
+| orders | 96 | Eight orders per shopper |
+| order_items | 108 | Quantity and purchase-time price per product |
+| payments | 96 | Simulated amounts and statuses without payment credentials |
+| shipments | 72 | Demo tracking codes, shipping and delivery times |
 | refund_requests | 12 | Pending requests with unique idempotency keys |
 | support_tickets | 12 | Waiting cases linked to the correct shopper and order |
 
 The [seed](../backend/db/seed.py) uses fixed UTC timestamps and deterministic IDs. Money is in integer paisa (100 per PKR). The payment amount is the sum of line quantities times their historical unit prices. The seed uses a PostgreSQL transaction and advisory lock. Running it twice preserves identical rows. Changed data in a nonempty table aborts the transaction instead of overwriting it.
 
-The sample is deliberately small. Every delivered order already has a pending return. Future eligibility tests need additional cases covering fresh returns, deadlines and disputed payments. This snapshot does not define ground truth for all 120 benchmark scenarios.
+Phase 4 extends the 228 original rows to 420. After applying migration 0002, rerun the seed once on unchanged Phase 3 data. It appends four delivered orders and their related rows per shopper, covering recent delivery, the exact deadline, expiry and a disputed payment. Modified rows cause a rollback. This snapshot does not define ground truth for all 120 benchmark scenarios.
 
 ## Trust boundary
 

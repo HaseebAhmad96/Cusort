@@ -27,22 +27,23 @@ flowchart LR
     Label --> Reply[Reviewed guidance]
 ```
 
-The model receives only the current message and fixed instructions. Its output must contain exactly one allowed intent. The reply comes from a reviewed lookup table. A wrong classification can still lead to irrelevant advice. No tool executes, no session is stored and no authorization decision relies on the model.
+For generic messages, the model receives only the current message and fixed instructions. Its output must contain exactly one allowed intent. A wrong classification can still lead to irrelevant guidance. No session is stored and no authorization decision relies on the model.
 
 | Route | Contract |
 | --- | --- |
 | GET /health | API liveness, independent of model availability |
 | GET /docs and /openapi.json | Local Swagger UI and machine-readable schema |
-| POST /api/v1/chat | JSON object with only a message string. Returns intent and reply |
+| POST /api/v1/chat | JSON object with only a message string. Returns intent, reply and optional tool and result fields |
 
-After trimming whitespace, input must contain 1–500 characters and at most 600 UTF-8 bytes. One worker accepts one active inference and ten attempts per rolling minute. No retries. Each call has a 15-second deadline and a 32-token output limit. The budget is shared by all callers and resets on restart. This is a local demonstration without authentication or distributed quota enforcement.
+After trimming whitespace, input must contain 1–500 characters and at most 600 UTF-8 bytes. One worker accepts one active chat and ten attempts per rolling minute. No retries. Inference has a 15-second deadline and a 32-token output limit. Database connect and statement timeouts are 5 and 10 seconds respectively. The shared local budget resets on restart.
 
 | Status | Meaning |
 | --- | --- |
+| 401 | Missing or invalid demo token for a tool lookup |
 | 422 | Invalid request, with no input echoed |
 | 429 | Busy or rate limited. Respect Retry-After in seconds |
-| 502 | Incomplete or invalid model prediction |
-| 503 | Local inference unavailable |
+| 502 | Invalid shop record or model prediction |
+| 503 | Local inference or database unavailable |
 | 504 | Inference deadline exceeded |
 
 ## Phase 3 local PostgreSQL
@@ -59,7 +60,27 @@ erDiagram
     ORDERS ||--o{ REFUND_REQUESTS : receives
 ```
 
-The eight business tables live in a separate local container. A composite foreign key prevents a ticket from referring to someone else's order. PostgreSQL policies constrain the reader's access to orders and their children. The [database guide](DATABASE.md) explains the transaction boundary, demonstration and test isolation. The chat route still has no database connection.
+The eight business tables live in a separate local container. A composite foreign key prevents a ticket from referring to someone else's order. PostgreSQL policies constrain the reader's access to orders and their children. The [database guide](DATABASE.md) explains the transaction boundary, demonstration and test isolation.
+
+## Phase 4 read-only tools
+
+```mermaid
+flowchart TD
+    Chat[Validated chat message] --> Route{Reference routing}
+    Route -->|None| Model[General classification]
+    Route -->|Ambiguous or restricted| Stop[Clarify or decline]
+    Route -->|Single reference| Token[Verify demo bearer token]
+    Token --> Scope[Restricted read transaction]
+    Scope --> Product[Catalog]
+    Scope --> Order[Visible order]
+    Order --> Status[Order, shipment or payment status]
+    Order --> Policy[Deterministic refund check]
+    Product --> Answer[Validated result and reviewed reply]
+    Status --> Answer
+    Policy --> Answer
+```
+
+The [tools walkthrough](TOOLS.md) covers access, examples, policy decisions and limitations. No model is involved in explicit record lookup, authorization or policy arithmetic.
 
 ## Planned application
 

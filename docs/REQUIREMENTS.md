@@ -30,3 +30,7 @@ Start FastAPI locally, serve health and interactive documentation, validate both
 ## Phase 3 acceptance
 
 Start a local PostgreSQL instance, migrate eight related business tables, reproduce synthetic data without duplicates and reject invalid records. Test the restricted reader against different customer identities, missing context, pooled connections and attempted writes. Verify both migration directions on a disposable database. Keep the chat endpoint independent.
+
+## Phase 4 acceptance
+
+Expose five validated read tools via chat. Enforce shopper ownership and return indistinguishable results for missing and hidden orders. Separate database failure from empty results. Require captured payment, delivery within 30 elapsed days and human approval for refunds. Prevent duplicate pending requests and flag disputes for staff. Verify exact time boundaries, access control and the absence of sensitive writes. See [policy details](TOOLS.md).
