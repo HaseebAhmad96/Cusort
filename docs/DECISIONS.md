@@ -16,6 +16,12 @@ Use [Qwen2.5 0.5B Instruct GGUF](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instru
 
 Cases are public for reproducibility. Avoid tuning prompts against test labels or running the test split before all comparison systems are frozen. Public availability prevents a claim of blind evaluation.
 
+## Phase 2 model boundary
+
+Reuse the pinned model checksum and process launcher from the benchmark. FastAPI starts one private llama.cpp process per worker. An asynchronous HTTP client ignores environment proxies and sends requests only to that process. A classifier protocol lets tests supply a substitute without starting the model. Startup reads the model file and may take several seconds.
+
+Phase 1 revealed invented shipment facts and an unsafe request for payment details. Limit the model to a category and serve reviewed text until authoritative tools exist. This sacrifices conversational flexibility. The API is a different experiment from the baseline, which generated its own replies. Keep both paths separate.
+
 ## Infrastructure remains provisional
 
 Check provider terms, regional access, signup, limits and licensing before adopting external services. Vercel Hobby, Neon, Render and hosted inference are candidates only. Benchmark cold starts, bundle size, connection limits and request duration before committing to a host.

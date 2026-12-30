@@ -48,6 +48,8 @@ Local JSONL files contain a configuration header with code, model and dataset ha
 
 ## Comparison plan
 
+Phase 2 integration checks used a live local server. Tracking, refund and restricted examples returned the expected labels and reviewed replies. Blank input returned HTTP 422. These checks verify wiring only. They do not estimate accuracy, test real authorization or change the Phase 1 measurements.
+
 Freeze the prompts, model version, data snapshot, concurrency and decoding settings before running the 80 held-out cases. Compare a single model, a basic independently authored multi-agent workflow and the enhanced system. Keep shared evidence conditions comparable and separately report the impact of additional tools. Rerun the baseline with the same model if inference changes. No original repository benchmark is available.
 
 Add expected facts, relevant passage IDs, tool traces and expected database state before measuring task completion. Score response correctness by a documented human rubric, faithfulness by supported factual claims, citation accuracy by supporting citations, and Recall@5 by relevant passages retrieved. Report eligible automated resolutions, escalation precision and recall, eligibility decisions, valid tool successes, blocked unauthorized attempts and recovery after injected faults with explicit denominators. Record per-ticket requests, tokens, wall time and errors. Mark unavailable metrics as unmeasured. Synthetic outcomes cannot establish real customer savings.

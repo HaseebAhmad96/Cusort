@@ -4,7 +4,7 @@
 
 Cusort is an independent AI engineering portfolio project by Haseeb Ahmad. The planned application will track simulated orders, answer policy questions with citations and route refund requests for human approval.
 
-The current release is a **local evaluation benchmark**. It tests one model on synthetic support messages. The backend, dashboard and deployment are planned.
+The current release includes a **local FastAPI demo** and a separate single-model benchmark. The API classifies one synthetic message and returns reviewed guidance. It has no customer records, approval workflows or transaction tools. Use synthetic data only.
 
 ## Quick start
 
@@ -12,9 +12,9 @@ Use Windows x64 with [uv](https://docs.astral.sh/uv/) and Python 3.12. Run from 
 
 ```powershell
 uv venv --python 3.12 .venv
-uv pip install -r requirements-phase1.txt
+uv pip install -r requirements-phase1.txt -r requirements.txt
 .venv\Scripts\python -m pytest -q
-.venv\Scripts\ruff check evaluation tests
+.venv\Scripts\ruff check backend evaluation tests
 ```
 
 The tests require no model. For inference, download the pinned [Qwen model](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) (491 MB) and [llama.cpp CPU runtime](https://github.com/ggml-org/llama.cpp/releases/tag/b13721) (28 MB) once. No provider account or paid service is needed.
@@ -30,7 +30,26 @@ Expand-Archive .models/llama.zip .models/llama -Force
 
 ```
 
-Run the benchmark offline. A temporary server binds only to the loopback interface and shuts down when the run ends.
+## Start the local API
+
+From the project root, start one worker and wait for startup to finish.
+
+```powershell
+.venv\Scripts\python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --no-access-log
+```
+
+Open [Swagger UI](http://127.0.0.1:8000/docs) or try a synthetic message in a second terminal.
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8000/health
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/v1/chat -ContentType 'application/json' -Body '{"message":"Where is order ORD-1042?"}'
+```
+
+Stop with Ctrl+C. Keep this unauthenticated demo on loopback. Health reports API liveness even if model startup fails. For HTTP 503, verify the files above and restart. See [API behavior and limits](docs/ARCHITECTURE.md#phase-2-local-api).
+
+## Reproduce the Phase 1 benchmark
+
+Run the benchmark separately with the API stopped. A temporary server binds only to the loopback interface and shuts down when the run ends.
 
 ```powershell
 .venv\Scripts\python -m evaluation.baseline --limit 3

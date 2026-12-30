@@ -22,3 +22,7 @@ Spend PKR 0. Any mandatory card, billing activation, paid fallback or unverified
 ## Phase 1 acceptance
 
 Freeze 120 labeled conversations in 11 categories, with disjoint 40/80 splits. Test label isolation, malformed output handling and scoring. Run a local single-model development benchmark with recorded conditions. Reserve held-out evaluation for the comparison phase.
+
+## Phase 2 acceptance
+
+Start FastAPI locally, serve health and interactive documentation, validate both chat input and model output, and permit a test classifier without model credentials. Limit inference attempts, concurrency, tokens and time. Return explicit errors without exposing prompts or private exception details. Exercise real local inference and run automated tests offline.

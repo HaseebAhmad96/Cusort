@@ -5,3 +5,5 @@ Haseeb Ahmad owns the product direction and supervises development. Codex assist
 [Syed Sarim Abbas's E-Commerce AI Customer Support Agent](https://github.com/SyedSarimAbbas/E-Commerce-AI-Customer-Support-Agent) was studied as an architectural reference. Its public design includes specialist routing, supervisor review, product search and a React chat interface. Its [license](https://github.com/SyedSarimAbbas/E-Commerce-AI-Customer-Support-Agent/blob/ad5869f8868c8f652b76ca55608e281f665b29e7/LICENSE) reserves rights. Cusort has an independent Git history and uses no source files, prompts, datasets or assets from that repository.
 
 Phase 1 adds original synthetic cases, an offline benchmark runner, deterministic scoring, tests and an evaluation protocol. External model weights are downloaded separately. No upstream performance results or business savings are claimed. See [architecture](ARCHITECTURE.md) for planned implementation.
+
+Phase 2 adds the FastAPI service, validated classifier interface, local Qwen integration, reviewed reply templates, inference limits, offline Swagger UI and API tests. The original Phase 1 benchmark and its frozen data remain unchanged.

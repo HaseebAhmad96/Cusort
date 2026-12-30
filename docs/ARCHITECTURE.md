@@ -15,6 +15,36 @@ flowchart LR
 
 The runner evaluates the final turn. Earlier turns are fixed so different systems see the same history. It cannot read order records, write tickets or issue refunds. One call produces both labels and a response. The scorer receives the labels separately.
 
+## Phase 2 local API
+
+```mermaid
+flowchart LR
+    Input[POST /api/v1/chat] --> Validation[Pydantic message checks]
+    Validation --> Budget[Rate and concurrency limits]
+    Budget --> Provider[Classifier interface]
+    Provider --> Qwen[Local llama.cpp]
+    Qwen --> Label[Validated intent]
+    Label --> Reply[Reviewed guidance]
+```
+
+The model receives only the current message and fixed instructions. Its output must contain exactly one allowed intent. The reply comes from a reviewed lookup table. A wrong classification can still lead to irrelevant advice. No tool executes, no session is stored and no authorization decision relies on the model.
+
+| Route | Contract |
+| --- | --- |
+| GET /health | API liveness, independent of model availability |
+| GET /docs and /openapi.json | Local Swagger UI and machine-readable schema |
+| POST /api/v1/chat | JSON object with only a message string. Returns intent and reply |
+
+After trimming whitespace, input must contain 1–500 characters and at most 600 UTF-8 bytes. One worker accepts one active inference and ten attempts per rolling minute. No retries. Each call has a 15-second deadline and a 32-token output limit. The budget is shared by all callers and resets on restart. This is a local demonstration without authentication or distributed quota enforcement.
+
+| Status | Meaning |
+| --- | --- |
+| 422 | Invalid request, with no input echoed |
+| 429 | Busy or rate limited. Respect Retry-After in seconds |
+| 502 | Incomplete or invalid model prediction |
+| 503 | Local inference unavailable |
+| 504 | Inference deadline exceeded |
+
 ## Planned application
 
 ```mermaid
