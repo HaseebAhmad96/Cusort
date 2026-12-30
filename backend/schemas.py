@@ -1,6 +1,10 @@
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic.json_schema import SkipJsonSchema
+
+from .refunds import WINDOW
+from .tools import Result, ToolName
 
 Intent = Literal[
     "tracking",
@@ -38,6 +42,9 @@ class Classification(BaseModel):
 
 class ChatResponse(Classification):
     reply: str
+    # Missing fields are omitted on the wire. Swagger UI 4 expects OpenAPI 3.0.
+    tool: ToolName | SkipJsonSchema[None] = None
+    result: Result | SkipJsonSchema[None] = None
 
 
 class Health(BaseModel):
@@ -49,10 +56,10 @@ class Error(BaseModel):
 
 
 REPLIES: dict[Intent, str] = {
-    "tracking": "I can't check shipments yet. Use the tracking link in your dispatch email if you have one.",
-    "refund": "I can't check eligibility or submit a refund yet. No refund has been issued here.",
-    "billing": "Please contact the store's support team about the charge. Never share card details in chat.",
-    "product": "I don't have access to the product catalog yet. Please check the item's listing.",
+    "tracking": "Please include the demo order reference (such as ORD-1042) to check its status.",
+    "refund": f"Request a refund within {WINDOW.days} days of delivery. A captured payment and human approval are required. Include the demo order reference to check eligibility.",
+    "billing": "Please include the demo order reference to check payment status. Never share card details.",
+    "product": "Please include a demo product code (such as SKU-002) to check price and availability.",
     "policy": "I can't verify store policies yet. Please check the store's published terms.",
     "unclear": "Could you tell me whether you need help with an order, a product, a payment or a return?",
     "unsupported": "I can help with questions about online shopping and store support.",

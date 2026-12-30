@@ -25,7 +25,7 @@ CATALOG = [
 ]
 
 
-def snapshot() -> Snapshot:
+def snapshot(*, legacy: bool = False) -> Snapshot:
     rows: Snapshot = {table: [] for table in db.metadata.sorted_tables}
     products = rows[db.products]
     for i, (name, price) in enumerate(CATALOG):
@@ -114,24 +114,77 @@ def snapshot() -> Snapshot:
                         "status": "waiting",
                     }
                 )
+        if not legacy:
+            add_return_cases(rows, customer, i)
     return rows
+
+
+def add_return_cases(rows: Snapshot, customer: str, index: int) -> None:
+    """Four delivered orders per shopper with no existing request."""
+    item = rows[db.products][1]
+    for offset, (day, payment) in enumerate(
+        [(25, "captured"), (11, "captured"), (10, "captured"), (25, "disputed")]
+    ):
+        number = 2001 + index * 4 + offset
+        order = f"ORD-{number}"
+        delivered = datetime(2026, 1, day, 12, tzinfo=UTC)
+        rows[db.orders].append(
+            {
+                "id": order,
+                "customer_id": customer,
+                "placed_at": delivered - timedelta(days=3),
+                "status": "delivered",
+            }
+        )
+        rows[db.order_items].append(
+            {
+                "order_id": order,
+                "product_id": item["id"],
+                "quantity": 1,
+                "unit_price_paisa": item["price_paisa"],
+            }
+        )
+        rows[db.payments].append(
+            {
+                "id": f"PAY-{number}",
+                "order_id": order,
+                "amount_paisa": item["price_paisa"],
+                "status": payment,
+            }
+        )
+        rows[db.shipments].append(
+            {
+                "id": f"SHP-{number}",
+                "order_id": order,
+                "tracking_code": f"DEMO-{number}",
+                "shipped_at": delivered - timedelta(days=2),
+                "delivered_at": delivered,
+                "status": "delivered",
+            }
+        )
 
 
 def seed(connection: sa.Connection) -> dict[str, int]:
     """Insert atomically in a caller-owned transaction. Never replace changed records."""
     connection.execute(sa.text("SELECT pg_advisory_xact_lock(314159)"))
     counts = {}
+    previous = snapshot(legacy=True)
     for table, rows in snapshot().items():
         query = sa.select(table).order_by(*table.primary_key.columns)
         existing = connection.execute(query.limit(len(rows) + 1)).mappings().all()
+        counts[table.name] = len(rows)
         if existing:
             keys = [column.name for column in table.primary_key]
             expected = sorted(rows, key=lambda row: tuple(row[key] for key in keys))
-            if existing != expected:
+            if existing == expected:
+                continue
+            if existing != sorted(
+                previous[table], key=lambda row: tuple(row[key] for key in keys)
+            ):
                 raise ValueError(f"Unexpected data in {table.name}. Seed cancelled.")
-        else:
-            connection.execute(table.insert(), rows)
-        counts[table.name] = len(rows)
+            # Only append to the exact Phase 3 fixture, never overwrite edits.
+            rows = [row for row in rows if row not in previous[table]]
+        connection.execute(table.insert(), rows)
     return counts
 
 

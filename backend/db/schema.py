@@ -108,6 +108,13 @@ refund_requests = sa.Table(
     sa.CheckConstraint("amount_paisa > 0", name="amount"),
 )
 
+sa.Index(
+    "uq_pending_refund_per_order",
+    refund_requests.c.order_id,
+    unique=True,
+    postgresql_where=refund_requests.c.status == "pending",
+)
+
 support_tickets = sa.Table(
     "support_tickets",
     metadata,

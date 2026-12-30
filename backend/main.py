@@ -3,37 +3,67 @@ import math
 import time
 from collections import deque
 from contextlib import asynccontextmanager
+from typing import Annotated
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request, Security
 from fastapi.exceptions import RequestValidationError
 from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.responses import JSONResponse
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
+from pydantic import ValidationError
+from sqlalchemy import Engine
+from sqlalchemy.exc import SQLAlchemyError
 from swagger_ui_bundle import swagger_ui_path
 
+from . import tools
+from .db.connection import engine
+from .demo import demo_tokens, identify
 from .provider import Classifier, InvalidPrediction, Unavailable, local_classifier
+from .routing import INTENTS, route
 from .schemas import REPLIES, ChatRequest, ChatResponse, Error, Health
 
 TIMEOUT = 15.0
 PER_MINUTE = 10
 
 
-def create_app(classifier: Classifier | None = None) -> FastAPI:
+bearer = HTTPBearer(
+    auto_error=False, description="Local synthetic shopper token for tool calls"
+)
+
+
+def create_app(
+    classifier: Classifier | None = None,
+    *,
+    reader: Engine | None = None,
+    tokens: dict[str, str] | None = None,
+) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        if classifier is not None:
-            app.state.classifier = classifier
-            yield
-        else:
-            async with local_classifier() as local:
-                app.state.classifier = local
+        app.state.tokens = demo_tokens() if tokens is None else tokens
+        app.state.reader = reader
+        if reader is None and app.state.tokens:
+            try:
+                app.state.reader = engine("reader")
+            except RuntimeError:
+                pass  # Missing database credentials. Classification remains available.
+        try:
+            if classifier is not None:
+                app.state.classifier = classifier
                 yield
+            else:
+                async with local_classifier() as local:
+                    app.state.classifier = local
+                    yield
+        finally:
+            if reader is None and app.state.reader is not None:
+                app.state.reader.dispose()
 
     api = FastAPI(
         title="Cusort",
-        version="0.2.0",
+        version="0.4.0",
         lifespan=lifespan,
-        description="Local demo for synthetic messages only. No access to customer records or transactions.",
+        description="Synthetic shop. Authorize with a demo token for read-only order and SKU lookups. No financial actions.",
         docs_url=None,
         redoc_url=None,
     )
@@ -63,7 +93,7 @@ def create_app(classifier: Classifier | None = None) -> FastAPI:
 
     @api.get("/health")
     async def health() -> Health:
-        """API liveness only. Chat also requires the local model."""
+        """API liveness only. Model and database availability are independent."""
         return Health()
 
     calls: deque[float] = deque()
@@ -71,13 +101,15 @@ def create_app(classifier: Classifier | None = None) -> FastAPI:
 
     @api.post(
         "/api/v1/chat",
-        responses={code: {"model": Error} for code in (422, 429, 502, 503, 504)},
+        responses={code: {"model": Error} for code in (401, 422, 429, 502, 503, 504)},
+        response_model_exclude_none=True,
     )
-    async def chat(body: ChatRequest) -> ChatResponse:
-        """Classify one synthetic message and return guidance without executing actions."""
+    async def chat(
+        body: ChatRequest,
+        auth: Annotated[HTTPAuthorizationCredentials | None, Security(bearer)],
+    ) -> ChatResponse:
+        """Read one synthetic record by reference or classify a general message."""
         provider: Classifier | None = api.state.classifier
-        if provider is None:
-            raise HTTPException(503, "Local model unavailable.")
         now = time.monotonic()
         while calls and now - calls[0] >= 60:
             calls.popleft()
@@ -87,9 +119,40 @@ def create_app(classifier: Classifier | None = None) -> FastAPI:
                 429, "Request limit reached.", headers={"Retry-After": str(wait)}
             )
         if slot.locked():
-            raise HTTPException(429, "Model busy.", headers={"Retry-After": "1"})
+            raise HTTPException(429, "Chat busy.", headers={"Retry-After": "1"})
         async with slot:
             calls.append(now)
+            plan = route(body.message)
+            if isinstance(plan, ChatResponse):
+                return plan
+            if plan is not None:
+                customer = identify(api.state.tokens, auth.credentials if auth else "")
+                if not customer:
+                    raise HTTPException(
+                        401,
+                        "A valid demo token is required.",
+                        headers={"WWW-Authenticate": "Bearer"},
+                    )
+                if api.state.reader is None:
+                    raise HTTPException(503, "Shop database unavailable.")
+                try:
+                    result = await asyncio.to_thread(
+                        tools.execute, api.state.reader, customer, plan
+                    )
+                except SQLAlchemyError:
+                    raise HTTPException(503, "Shop database unavailable.") from None
+                except ValidationError:
+                    raise HTTPException(502, "Invalid shop record.") from None
+                return ChatResponse(
+                    intent=INTENTS[plan.name],
+                    tool=plan.name,
+                    result=result,
+                    reply=result.reply()
+                    if result
+                    else "I couldn't find that reference in your demo account.",
+                )
+            if provider is None:
+                raise HTTPException(503, "Local model unavailable.")
             try:
                 async with asyncio.timeout(TIMEOUT):
                     prediction = await provider.classify(body.message)
