@@ -1,0 +1,22 @@
+name: cusort
+services:
+  db:
+    image: pgvector/pgvector:0.8.1-pg17
+    environment:
+      POSTGRES_DB: cusort
+      POSTGRES_USER: cusort_admin
+      POSTGRES_PASSWORD: ${CUSORT_ADMIN_PASSWORD:?Run python -m backend.db.init_env}
+      CUSORT_READER_PASSWORD: ${CUSORT_READER_PASSWORD:?Missing reader password}
+    ports:
+      - "127.0.0.1:55433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/roles.sql:/docker-entrypoint-initdb.d/01-roles.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "cusort_admin", "-d", "cusort"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pgdata:
