@@ -16,10 +16,10 @@ from backend.db.seed import seed, snapshot
 COUNTS = {
     "customers": 12,
     "products": 12,
-    "orders": 48,
-    "order_items": 60,
-    "payments": 48,
-    "shipments": 24,
+    "orders": 96,
+    "order_items": 108,
+    "payments": 96,
+    "shipments": 72,
     "refund_requests": 12,
     "support_tickets": 12,
 }
@@ -65,6 +65,8 @@ def database():
                 )
                 command.upgrade(config, "head")
                 command.check(config)
+                for table, rows in snapshot(legacy=True).items():
+                    connection.execute(table.insert(), rows)
                 assert seed(connection) == COUNTS
             yield admin, reader
         finally:
@@ -119,7 +121,11 @@ def test_customer_scope_and_pool_reset(database):
             assert (
                 conn.scalar(sa.select(sa.func.count()).select_from(db.products)) == 12
             )
-            expected = {f"ORD-{1001 + 4 * (i - 1) + j}" for j in range(4)}
+            expected = {
+                f"ORD-{base + 4 * (i - 1) + j}"
+                for base in (1001, 2001)
+                for j in range(4)
+            }
             assert set(conn.scalars(sa.select(db.orders.c.id))) == expected
             for table in private:
                 rows = conn.execute(sa.select(table)).mappings().all()
@@ -145,3 +151,85 @@ def test_reader_cannot_write_and_rollback_clears_identity(database):
     assert error.value.orig.sqlstate == "42501"
     with reader.connect() as conn:
         assert conn.execute(sa.select(db.orders)).first() is None
+
+
+def test_unique_pending_request(database):
+    admin, _ = database
+    duplicate = dict(
+        snapshot()[db.refund_requests][0], id="REF-SECOND", idempotency_key="different"
+    )
+    with admin.connect() as conn, pytest.raises(sa.exc.IntegrityError) as error:
+        conn.execute(db.refund_requests.insert(), duplicate)
+    assert error.value.orig.diag.constraint_name == "uq_pending_refund_per_order"
+
+
+def test_tools_via_chat(database, monkeypatch):
+    import asyncio
+    from unittest.mock import AsyncMock
+
+    import httpx
+
+    from backend.main import create_app
+
+    admin, reader = database
+    # This matrix sends 22 requests. Rate limiting has its own API test.
+    monkeypatch.setattr("backend.main.PER_MINUTE", 25)
+    model = AsyncMock()
+    app = create_app(
+        model, reader=reader, tokens={"owner": "CUS-011", "other": "CUS-012"}
+    )
+
+    async def run():
+        async with (
+            app.router.lifespan_context(app),
+            httpx.AsyncClient(
+                transport=httpx.ASGITransport(app=app), base_url="http://test"
+            ) as client,
+        ):
+
+            async def ask(message, token="owner"):
+                response = await client.post(
+                    "/api/v1/chat",
+                    json={"message": message},
+                    headers={"Authorization": f"Bearer {token}"},
+                )
+                assert response.status_code == 200
+                return response.json()
+
+            assert (await ask("Status ord-1042"))["result"]["status"] == "shipped"
+            shipment = await ask("Track ORD-1042")
+            assert shipment["result"]["parcels"][0]["tracking_code"] == "DEMO-1042"
+            assert "DEMO-1042" in shipment["reply"]
+            assert (await ask("Track ORD-1043"))["result"]["parcels"] == []
+            assert (await ask("Payment ORD-1042"))["result"] == {
+                "statuses": ["captured"],
+                "order_id": "ORD-1042",
+            }
+            assert (await ask("Stock SKU-001"))["result"]["stock"] == 0
+            assert (await ask("Price SKU-002"))["result"]["price_paisa"] == 620000
+            assert "result" not in await ask("Stock SKU-999")
+            for ref, decision in [
+                (1041, "pending"),
+                (1042, "not_delivered"),
+                (1044, "not_captured"),
+                (2041, "eligible_for_review"),
+                (2042, "eligible_for_review"),
+                (2043, "expired"),
+                (2044, "disputed"),
+            ]:
+                result = await ask(f"Refund ORD-{ref}")
+                assert result["result"]["decision"] == decision
+                if decision == "eligible_for_review":
+                    assert "Approval is required" in result["reply"]
+            for task in ("Status", "Track", "Payment", "Refund"):
+                hidden = await ask(f"{task} ORD-1042", "other")
+                assert "result" not in hidden
+                assert hidden == await ask(f"{task} ORD-9999")
+            model.classify.assert_not_awaited()
+
+    asyncio.run(run())
+    with admin.connect() as conn:
+        assert (
+            conn.scalar(sa.select(sa.func.count()).select_from(db.refund_requests))
+            == 12
+        )
