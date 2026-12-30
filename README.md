@@ -4,7 +4,11 @@
 
 Cusort is an independent AI engineering portfolio project by Haseeb Ahmad. The planned application will track simulated orders, answer policy questions with citations and route refund requests for human approval.
 
-The current release includes a **local FastAPI demo** and a separate single-model benchmark. The API classifies one synthetic message and returns reviewed guidance. It has no customer records, approval workflows or transaction tools. Use synthetic data only.
+The current release includes a **local FastAPI demo**, a synthetic PostgreSQL shop and a separate single-model benchmark. The API classifies one message and returns reviewed guidance. The database can be tested independently. Chat integration, approval workflows and transaction tools are planned. Use synthetic data only.
+
+## Try customer isolation
+
+[Start the local PostgreSQL demo](docs/DATABASE.md) and query order `ORD-1042` as two different shoppers. Only the owner sees the tracking code. This exercise requires Docker and the Python environment below. It works without downloading the language model.
 
 ## Quick start
 
@@ -14,10 +18,10 @@ Use Windows x64 with [uv](https://docs.astral.sh/uv/) and Python 3.12. Run from 
 uv venv --python 3.12 .venv
 uv pip install -r requirements-phase1.txt -r requirements.txt
 .venv\Scripts\python -m pytest -q
-.venv\Scripts\ruff check backend evaluation tests
+.venv\Scripts\ruff check backend evaluation migrations tests
 ```
 
-The tests require no model. For inference, download the pinned [Qwen model](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) (491 MB) and [llama.cpp CPU runtime](https://github.com/ggml-org/llama.cpp/releases/tag/b13721) (28 MB) once. No provider account or paid service is needed.
+The default tests require no model or database. See [database tests](docs/DATABASE.md#tests-and-migrations) for the full suite. For inference, download the pinned [Qwen model](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) (491 MB) and [llama.cpp CPU runtime](https://github.com/ggml-org/llama.cpp/releases/tag/b13721) (28 MB) once. No provider account or paid service is needed.
 
 ```powershell
 .venv\Scripts\python -m evaluation.download

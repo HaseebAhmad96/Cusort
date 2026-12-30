@@ -26,3 +26,7 @@ Freeze 120 labeled conversations in 11 categories, with disjoint 40/80 splits. T
 ## Phase 2 acceptance
 
 Start FastAPI locally, serve health and interactive documentation, validate both chat input and model output, and permit a test classifier without model credentials. Limit inference attempts, concurrency, tokens and time. Return explicit errors without exposing prompts or private exception details. Exercise real local inference and run automated tests offline.
+
+## Phase 3 acceptance
+
+Start a local PostgreSQL instance, migrate eight related business tables, reproduce synthetic data without duplicates and reject invalid records. Test the restricted reader against different customer identities, missing context, pooled connections and attempted writes. Verify both migration directions on a disposable database. Keep the chat endpoint independent.

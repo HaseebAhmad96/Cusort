@@ -45,6 +45,22 @@ After trimming whitespace, input must contain 1–500 characters and at most 600
 | 503 | Local inference unavailable |
 | 504 | Inference deadline exceeded |
 
+## Phase 3 local PostgreSQL
+
+```mermaid
+erDiagram
+    CUSTOMERS ||--o{ ORDERS : places
+    CUSTOMERS ||--o{ SUPPORT_TICKETS : opens
+    ORDERS |o--o{ SUPPORT_TICKETS : concerns
+    ORDERS ||--o{ ORDER_ITEMS : contains
+    PRODUCTS ||--o{ ORDER_ITEMS : identifies
+    ORDERS ||--o{ PAYMENTS : records
+    ORDERS ||--o{ SHIPMENTS : ships
+    ORDERS ||--o{ REFUND_REQUESTS : receives
+```
+
+The eight business tables live in a separate local container. A composite foreign key prevents a ticket from referring to someone else's order. PostgreSQL policies constrain the reader's access to orders and their children. The [database guide](DATABASE.md) explains the transaction boundary, demonstration and test isolation. The chat route still has no database connection.
+
 ## Planned application
 
 ```mermaid

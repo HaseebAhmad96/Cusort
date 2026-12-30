@@ -22,6 +22,12 @@ Reuse the pinned model checksum and process launcher from the benchmark. FastAPI
 
 Phase 1 revealed invented shipment facts and an unsafe request for payment details. Limit the model to a category and serve reviewed text until authoritative tools exist. This sacrifices conversational flexibility. The API is a different experiment from the baseline, which generated its own replies. Keep both paths separate.
 
+## Phase 3 local relational storage
+
+Use [PostgreSQL](https://www.postgresql.org/about/licence/) in the existing [personal and educational Docker Desktop environment](https://docs.docker.com/subscription-billing/desktop-license). The cached PostgreSQL 17 image ran locally without account creation, card details or cloud billing. Its pgvector extension stays inactive. Local storage costs disk and memory but leaves cloud quotas untouched.
+
+SQLAlchemy Core keeps joins and transactions explicit. Alembic owns versioned schema changes. Keep purchase prices on order items so changing the catalog cannot change an old order. Separate maintenance and read credentials. Transaction-local identity and row policies help prevent accidental cross-customer reads. The trusted backend still needs to authenticate callers before selecting a customer.
+
 ## Infrastructure remains provisional
 
 Check provider terms, regional access, signup, limits and licensing before adopting external services. Vercel Hobby, Neon, Render and hosted inference are candidates only. Benchmark cold starts, bundle size, connection limits and request duration before committing to a host.

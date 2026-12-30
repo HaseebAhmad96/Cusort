@@ -7,3 +7,5 @@ Haseeb Ahmad owns the product direction and supervises development. Codex assist
 Phase 1 adds original synthetic cases, an offline benchmark runner, deterministic scoring, tests and an evaluation protocol. External model weights are downloaded separately. No upstream performance results or business savings are claimed. See [architecture](ARCHITECTURE.md) for planned implementation.
 
 Phase 2 adds the FastAPI service, validated classifier interface, local Qwen integration, reviewed reply templates, inference limits, offline Swagger UI and API tests. The original Phase 1 benchmark and its frozen data remain unchanged.
+
+Phase 3 adds the Compose database, separate local credentials, SQLAlchemy metadata, Alembic migration, deterministic shop fixture, customer-scoped read transactions and integration tests on disposable PostgreSQL databases.

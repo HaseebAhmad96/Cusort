@@ -15,6 +15,13 @@
 - Started Uvicorn with the verified Qwen model and checked health, OpenAPI, Swagger assets, invalid input and three synthetic chat requests. The server shut down after verification.
 - No database, authentication, transaction tools, hosted API, public deployment or stored conversation history. The model selects an intent and reviewed text supplies the reply.
 
+## Phase 3 complete
+
+- Started PostgreSQL 17.8 on loopback port 55433 using the cached image. Created eight related tables and seeded 228 synthetic rows twice without duplicates.
+- Confirmed the reader could retrieve ORD-1042 for CUS-011 and saw no matching record for CUS-012. Tested commit and rollback cleanup, denied writes and rejected invalid relationships.
+- All 41 tests passed with the PostgreSQL suite enabled. Alembic reported no metadata drift. Verified downgrade and upgrade on a temporary database and confirmed its removal.
+- See [database setup and limitations](DATABASE.md). The API still uses reviewed replies. No hosted service, real data or live payments were introduced.
+
 ## Next gate
 
-Await explicit Phase 3 approval for local PostgreSQL, synthetic fixtures and customer-scoped database tests. Keep agent tools and refund rules for Phase 4.
+Await explicit Phase 4 approval for controlled order and shipment lookup, inventory checks and deterministic refund eligibility. Define the synthetic policy and test-time clock first. Defer sensitive actions and human approval to their own gate.
