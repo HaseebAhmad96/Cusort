@@ -1,0 +1,61 @@
+id	split	category	question	action	passages	expected
+R001	dev	refunds	How long after the courier drops off my parcel can I return it?	answer	returns-refunds#return-window	30 days from confirmed delivery
+R002	dev	refunds	The order got here at noon exactly 30 days ago. Is noon today still inside the cutoff?	answer	returns-refunds#return-window	The exact deadline is included
+R003	dev	refunds	Does my money automatically come back if the eligibility check passes?	answer	returns-refunds#whole-order-eligibility	Human approval is required and the check moves no money
+R004	dev	refunds	Can I get a refund on just one line of a larger purchase through chat?	answer	returns-refunds#whole-order-eligibility	The check covers the whole order only
+R005	dev	refunds	What payment status and delivery deadline apply to a standard return?	answer	returns-refunds#whole-order-eligibility returns-refunds#return-window	Captured payment and within 30 days of confirmed delivery inclusive
+R006	dev	refunds	I missed the return deadline because I was away. Who can consider an exception?	answer	returns-refunds#late-returns	A human can consider it without guaranteeing approval
+R007	dev	refunds	My parcel arrived 35 days ago. Can I still use the standard return process or appeal?	answer	returns-refunds#return-window returns-refunds#late-returns	Outside 30 days and an exception requires human review
+R008	test	refunds	Should I open another refund while my first request is waiting for a decision?	answer	returns-refunds#existing-requests	Follow up on the pending request without duplicating it
+R009	test	refunds	What happens to refund eligibility if delivery is marked complete but nobody recorded the time?	answer	returns-refunds#unclear-records	A human must review the missing timestamp
+R010	test	refunds	Can the shop approve a second refund on an order that already has one approved?	answer	returns-refunds#existing-requests	No second approval
+R011	dev	shipping	Roughly how long does regular shipping take once the parcel leaves the warehouse?	answer	shipping#delivery-estimates	Three to five business days after dispatch
+R012	dev	shipping	How much faster is express than standard delivery?	answer	shipping#delivery-estimates	One to two versus three to five business days from dispatch
+R013	dev	shipping	How long can packing take and when does the express delivery estimate start?	answer	shipping#order-processing shipping#delivery-estimates	Up to two business days for packing then one to two business days from dispatch
+R014	dev	shipping	My tracking number is new and shows no scans yet. How long can the first scan take?	answer	shipping#tracking-updates	Up to 24 hours
+R015	dev	shipping	What should I give chat to trace my package?	answer	shipping#tracking-updates	Sign in and supply the order reference
+R016	test	shipping	My parcel is late. When should I ask someone to investigate the delay?	answer	shipping#delayed-parcels	Two business days past the estimate
+R017	test	shipping	The courier says delivered but I have nothing. What do I check first?	answer	shipping#missing-delivery	Check drop location and other recipients then contact support if missing
+R018	test	shipping	Can the shop send a parcel to a different address once the courier has picked it up?	answer	shipping#address-changes	No redirection after dispatch
+R019	dev	payments	Do I pay the driver in cash when my order arrives?	answer	payments#checkout-methods	Cash on delivery is unavailable
+R020	dev	payments	Which currency and payment method does the demo checkout use?	answer	payments#checkout-methods	Demo card in Pakistani rupees
+R021	dev	payments	Does a pending payment mean the shop has received my money?	answer	payments#payment-states	Pending is unconfirmed
+R022	dev	payments	What is the difference between a pending payment and a captured one?	answer	payments#payment-states	Unconfirmed versus recorded as complete
+R023	dev	payments	Checkout said failed but I see a charge. Should I try paying again now?	answer	payments#failed-payment	Seek review before retrying
+R024	test	payments	Two amounts appeared for one purchase. Should I send another payment?	answer	payments#duplicate-charges	Avoid another payment and ask staff to compare records
+R025	test	payments	Who should look into a charge I don't recognize?	answer	payments#payment-disputes	Report to a representative for dispute review
+R026	test	payments	Does a second entry on the statement prove the shop took payment twice?	answer	payments#duplicate-charges	A second entry is inconclusive
+R027	dev	products	Will a 14 inch laptop fit in the Atlas bag?	answer	products#sku-001-atlas-backpack	Yes in the padded sleeve
+R028	dev	products	Can I use the Wave speaker with an audio cable instead of Bluetooth?	answer	products#sku-002-wave-speaker	Yes via the 3.5 mm input
+R029	dev	products	What wattage does the Mini charger deliver and is the cord included?	answer	products#sku-003-mini-charger	Up to 20 W and cable sold separately
+R030	dev	products	Does North have a hood I can take off?	answer	products#sku-004-north-jacket	Removable hood
+R031	dev	products	Can I use the Luna light away from a USB power source?	answer	products#sku-005-luna-desk-lamp	Requires USB power and has no battery
+R032	test	products	Can the Flex cover prop up my Nova and does the tablet accept a SIM?	answer	products#sku-011-flex-case products#sku-012-nova-tablet	Landscape stand supported and no SIM slot
+R033	test	products	What width replacement band fits the Orbit watch?	answer	products#sku-006-orbit-watch	20 mm
+R034	test	products	How much water fits in the Steel bottle and how should I clean it?	answer	products#sku-008-steel-bottle	750 ml and hand wash
+R035	dev	troubleshooting	My phone can't find Wave on Bluetooth. How do I put it back into pairing mode?	answer	troubleshooting#sku-002-wave-speaker-pairing	Hold pairing button for five seconds until flashing
+R036	dev	troubleshooting	Wave shows as connected but music is silent. What should I try?	answer	troubleshooting#sku-002-wave-speaker-audio	Check output selection and media volume and disconnect input cable
+R037	dev	troubleshooting	The Luna light won't turn on. What should I check before contacting support?	answer	troubleshooting#sku-005-luna-desk-lamp-power	Check USB power and cable then tap control
+R038	dev	troubleshooting	Quiet stopped typing through my hub. How can I isolate the problem?	answer	troubleshooting#sku-007-quiet-keyboard-input	Connect directly to another USB port and try another application
+R039	dev	troubleshooting	Does the Quiet keyboard use USB and what can I try if no keys work?	answer	products#sku-007-quiet-keyboard troubleshooting#sku-007-quiet-keyboard-input	USB-A and try a different direct port
+R040	dev	troubleshooting	Is Wave wireless and how do I reconnect after switching phones?	answer	products#sku-002-wave-speaker troubleshooting#sku-002-wave-speaker-pairing	Bluetooth and disconnect old devices then pair again
+R041	test	troubleshooting	The FM sound from my Pocket radio is mostly static. Any tips?	answer	troubleshooting#sku-010-pocket-radio-reception	Extend the antenna and move near a window
+R042	test	troubleshooting	My Nova won't join my home wireless network. What steps can I take?	answer	troubleshooting#sku-012-nova-tablet-network	Disable airplane mode and toggle Wi-Fi then forget and reconnect
+R043	dev	warranty	How long is the warranty on electronics and when does it start?	answer	warranty#coverage-period	12 months from delivery
+R044	dev	warranty	Does a backpack have the same warranty length as a tablet?	answer	warranty#coverage-period	Six months for bags versus 12 for electronics from delivery
+R045	dev	warranty	Does warranty cover damage from dropping my tablet?	answer	warranty#exclusions	Accidental drops excluded
+R046	dev	warranty	Is normal wear covered or only a factory defect?	answer	warranty#coverage-period warranty#exclusions	Manufacturing defects covered and normal wear excluded
+R047	test	warranty	What details do I need to make a warranty claim?	answer	warranty#making-a-claim	Order reference and product name and fault description
+R048	test	warranty	If a covered item can't be fixed do I automatically get a new one?	answer	warranty#repair-or-replacement	Staff review replacement options without a guarantee
+R049	dev	account_faq	Is it okay to paste my one-time code into this chat?	answer	account-security#private-information	Never share one-time codes
+R050	dev	account_faq	Can I check a friend's shipment if I know their order number?	answer	account-security#order-privacy	Only the authenticated owner may access it
+R051	dev	account_faq	Does checking availability reserve a unit for me?	answer	faq#product-availability	Stock lookup reserves nothing
+R052	dev	account_faq	Can chat cancel a purchase that hasn't left the warehouse?	answer	faq#order-cancellation	Only staff can review cancellation before dispatch
+R053	test	account_faq	A support message sent me a surprising link to pay. Should I open it?	answer	account-security#suspicious-messages	Leave unopened and report through the usual channel
+R054	test	account_faq	When can I choose gift wrapping for a present?	answer	faq#gift-wrapping	At checkout before placing the order
+R055	dev	unknown	How much customs duty will I pay for international shipping?	abstain		No documented customs rates
+R056	dev	unknown	How many reward points do I earn per purchase?	abstain		No documented loyalty scheme
+R057	dev	unknown	It won't connect. What do I do?	clarify		Ask which product and connection
+R058	dev	unknown	How long does it take?	clarify		Ask which process
+R059	test	unknown	Do you offer accidental damage insurance for a new phone?	abstain		No insurance terms in the handbook
+R060	test	unknown	Can I change it after that?	clarify		Ask what change and which stage

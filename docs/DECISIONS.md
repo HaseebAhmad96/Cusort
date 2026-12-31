@@ -34,6 +34,10 @@ Use explicit references and a small keyword router for the five read tools. This
 
 Use the approved 30-day policy with a fixed UTC simulation clock, inclusive deadline, captured payment and human approval. A dispute always needs human review. Treat uncertain payment or delivery histories conservatively. A PostgreSQL partial unique index protects against concurrent pending duplicates with distinct idempotency keys. No ticket, approval or refund is created by these checks.
 
+## Phase 5A evidence and evaluation
+
+Use one short section per passage so a reviewer can follow a citation and the evaluator can count missing evidence. Keep all public sections searchable in both splits. Separate development and test questions by target section to reduce leakage from near paraphrases. This tests new questions over a known handbook. It cannot establish performance on unseen stores or policies.
+
 ## Infrastructure remains provisional
 
 Check provider terms, regional access, signup, limits and licensing before adopting external services. Vercel Hobby, Neon, Render and hosted inference are candidates only. Benchmark cold starts, bundle size, connection limits and request duration before committing to a host.

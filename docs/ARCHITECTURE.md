@@ -82,6 +82,10 @@ flowchart TD
 
 The [tools walkthrough](TOOLS.md) covers access, examples, policy decisions and limitations. No model is involved in explicit record lookup, authorization or policy arithmetic.
 
+## Phase 5A knowledge and evaluation
+
+The [Markdown handbook](KNOWLEDGE.md) defines public synthetic evidence. A separate evaluation file maps questions to section IDs and expected facts. Only questions may reach retrieval. The evaluator compares ranked IDs with the labels afterward. The API still follows the Phase 4 paths.
+
 ## Planned application
 
 ```mermaid

@@ -11,3 +11,5 @@ Phase 2 adds the FastAPI service, validated classifier interface, local Qwen int
 Phase 3 adds the Compose database, separate local credentials, SQLAlchemy metadata, Alembic migration, deterministic shop fixture, customer-scoped read transactions and integration tests on disposable PostgreSQL databases.
 
 Phase 4 connects chat to five read-only tools. It adds typed results, deterministic reference routing, demo bearer identities, refund eligibility rules, a pending-request uniqueness constraint, expanded fixtures and tests for isolation, failure and time boundaries.
+
+Phase 5A adds eight original synthetic handbook documents, 60 labeled retrieval questions, a validated benchmark loader and integrity tests. The handbook uses existing shop names and refund rules. Other specifications and policies are fictional fixtures.

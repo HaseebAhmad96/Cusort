@@ -34,3 +34,7 @@ Start a local PostgreSQL instance, migrate eight related business tables, reprod
 ## Phase 4 acceptance
 
 Expose five validated read tools via chat. Enforce shopper ownership and return indistinguishable results for missing and hidden orders. Separate database failure from empty results. Require captured payment, delivery within 30 elapsed days and human approval for refunds. Prevent duplicate pending requests and flag disputes for staff. Verify exact time boundaries, access control and the absence of sensitive writes. See [policy details](TOOLS.md).
+
+## Phase 5A acceptance
+
+Cover eight handbook topics and all 12 seeded products. Freeze 60 original retrieval cases with explicit expected facts, clarification and abstention labels. Ensure all references resolve, target IDs are disjoint across splits, and no original conversation cases change. Verify local model availability before adoption.

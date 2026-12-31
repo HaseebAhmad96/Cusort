@@ -29,6 +29,12 @@
 - Passed 60 tests with PostgreSQL enabled. Live HTTP checks covered all tools, both shoppers and the generic model path. The temporary API stopped after verification.
 - Disputes and eligible returns require human review. Actual tickets, approvals and financial writes remain out of scope. Demo tokens are local credentials only.
 
+## Phase 5A complete
+
+- Created [eight handbook files](KNOWLEDGE.md) with 45 sections covering all 12 products. Checked public model access and package availability without installing dependencies.
+- Froze 60 retrieval cases and verified target references, split isolation and input integrity. All 67 tests passed with PostgreSQL enabled. Ruff lint and format checks passed.
+- No retrieval experiment has run. The original 80 held-out conversations remain reserved. Chat behavior is unchanged.
+
 ## Next gate
 
-Await explicit Phase 5 approval for a synthetic knowledge base and retrieval evaluation. Compare keyword, semantic and hybrid retrieval before adding reranking. Require citations and abstention on insufficient evidence.
+Review Phase 5A before starting 5B. Next, validate local embeddings, enable pgvector via migration and build repeatable ingestion with stale passage cleanup. Later stages compare BM25, vector and hybrid rankings, integrate cited answers and evaluate failures.

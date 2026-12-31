@@ -52,6 +52,21 @@ All 60 tests passed with PostgreSQL enabled. The chat integration matrix made 22
 
 The local classifier treated a general return-policy question as a refund inquiry. The reviewed refund reply now explains the window and approval conditions. Generic policy classification remains fallible. No new accuracy estimate, retrieval score, real escalation or automated resolution rate was measured. The 80 held-out scenarios remain unrun.
 
+## Phase 5A retrieval protocol
+
+The [frozen TSV](../evaluation/retrieval.tsv) is independent of the 120 conversation cases. Each answerable row lists all required passage IDs separated by spaces and expected facts for manual review. The [handbook guide](KNOWLEDGE.md) explains the evidence boundary and reproduction steps.
+
+| Split | Answer | Clarify | Abstain | Distinct target sections |
+| --- | ---: | ---: | ---: | ---: |
+| Development | 36 | 2 | 2 | 25 |
+| Held out | 18 | 1 | 1 | 17 |
+
+Seven questions require two passages. Three of 45 sections serve only as distractors. Tune on development questions only. Freeze the index, configuration and thresholds before the held-out run. The public split is reproducible but cannot be considered blind.
+
+Compare BM25, exact cosine search and reciprocal rank fusion over the same handbook. Give each system only the question. Never use the labeled category as a filter. For answerable rows average per-question Recall@5 (required IDs found in the first five unique results divided by required IDs), MRR@5 (reciprocal rank of the first required result, zero if missing) and Hit@1 (first result is relevant). Report median and P95 query latency including embedding and database work, with startup separate.
+
+Report clarification and abstention separately by exact counts and count false refusals on answerable cases. Review expected facts, citation support and unsupported claims separately from ranking. The two held-out negative examples are smoke checks only. No retrieval quality or timing results exist yet.
+
 ## Comparison plan
 
 Phase 2 integration checks used a live local server. Tracking, refund and restricted examples returned the expected labels and reviewed replies. Blank input returned HTTP 422. These checks verify wiring only. They do not estimate accuracy, test real authorization or change the Phase 1 measurements.

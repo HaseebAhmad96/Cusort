@@ -68,6 +68,7 @@ The full default run scores 40 development cases. Inspect individual predictions
 
 ## Explore
 
+- [Synthetic handbook and retrieval benchmark](docs/KNOWLEDGE.md) with 45 sections and 60 labeled questions. Chat integration is planned.
 - [Evaluation protocol and measurements](docs/EVALUATION.md)
 - [Dataset](evaluation/cases.csv) and [scorer](evaluation/baseline.py)
 - [Requirements](docs/REQUIREMENTS.md) and [architecture diagrams](docs/ARCHITECTURE.md)
