@@ -13,3 +13,5 @@ Phase 3 adds the Compose database, separate local credentials, SQLAlchemy metada
 Phase 4 connects chat to five read-only tools. It adds typed results, deterministic reference routing, demo bearer identities, refund eligibility rules, a pending-request uniqueness constraint, expanded fixtures and tests for isolation, failure and time boundaries.
 
 Phase 5A adds eight original synthetic handbook documents, 60 labeled retrieval questions, a validated benchmark loader and integrity tests. The handbook uses existing shop names and refund rules. Other specifications and policies are fictional fixtures.
+
+Phase 5B–5E adds a checksum-verified local embedding pipeline, PostgreSQL vector migration, repeatable ingestion, BM25, exact vector search, RRF, metadata filters, cited extractive chat replies, model failure analysis and reproducible [retrieval scores](phase5-scores.csv). MiniLM weights and tokenizer remain external. The shop rules and retrieval evaluation are independently authored.

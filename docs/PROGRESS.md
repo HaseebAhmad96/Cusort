@@ -35,6 +35,13 @@
 - Froze 60 retrieval cases and verified target references, split isolation and input integrity. All 67 tests passed with PostgreSQL enabled. Ruff lint and format checks passed.
 - No retrieval experiment has run. The original 80 held-out conversations remain reserved. Chat behavior is unchanged.
 
+## Phase 5B–5E complete
+
+- Verified MiniLM and installed the CPU runtime. Migration 0003 and repeatable ingestion produced 45 sections. The second import updated zero and the shop remained at 420 rows.
+- Compared BM25, cosine and hybrid search. Selected vector search using development results. An unsafe Qwen generation probe led to cited excerpts for chat.
+- Froze the configuration at `d02c4ec` and evaluated the separate 20-question retrieval split. [Results and failures](EVALUATION.md#phase-5-results) include 18/20 complete evidence or fallback outcomes. The original 80 held-out **conversation** cases remain reserved.
+- All 78 tests passed with PostgreSQL enabled. Ruff and migration checks passed. A temporary live HTTP server verified local citations, fallbacks, tool isolation and the classifier, then shut down.
+
 ## Next gate
 
-Review Phase 5A before starting 5B. Next, validate local embeddings, enable pgvector via migration and build repeatable ingestion with stale passage cleanup. Later stages compare BM25, vector and hybrid rankings, integrate cited answers and evaluate failures.
+Await explicit Phase 6 approval for LangGraph orchestration. Plan a small independent routing baseline, bounded execution and a comparison with current behavior. Carry forward false restrictions and multi-product omissions. Use fresh evaluation cases for changes informed by the public Phase 5 test results.

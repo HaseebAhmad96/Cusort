@@ -65,7 +65,7 @@ Seven questions require two passages. Three of 45 sections serve only as distrac
 
 Compare BM25, exact cosine search and reciprocal rank fusion over the same handbook. Give each system only the question. Never use the labeled category as a filter. For answerable rows average per-question Recall@5 (required IDs found in the first five unique results divided by required IDs), MRR@5 (reciprocal rank of the first required result, zero if missing) and Hit@1 (first result is relevant). Report median and P95 query latency including embedding and database work, with startup separate.
 
-Report clarification and abstention separately by exact counts and count false refusals on answerable cases. Review expected facts, citation support and unsupported claims separately from ranking. The two held-out negative examples are smoke checks only. No retrieval quality or timing results exist yet.
+Report clarification and abstention separately by exact counts and count false refusals on answerable cases. Review expected facts, citation support and unsupported claims separately from ranking. The two held-out negative examples are smoke checks only. The frozen run appears below.
 
 ## Comparison plan
 
@@ -74,3 +74,46 @@ Phase 2 integration checks used a live local server. Tracking, refund and restri
 Freeze the prompts, model version, data snapshot, concurrency and decoding settings before running the 80 held-out cases. Compare a single model, a basic independently authored multi-agent workflow and the enhanced system. Keep shared evidence conditions comparable and separately report the impact of additional tools. Rerun the baseline with the same model if inference changes. No original repository benchmark is available.
 
 Add expected facts, relevant passage IDs, tool traces and expected database state before measuring task completion. Score response correctness by a documented human rubric, faithfulness by supported factual claims, citation accuracy by supporting citations, and Recall@5 by relevant passages retrieved. Report eligible automated resolutions, escalation precision and recall, eligibility decisions, valid tool successes, blocked unauthorized attempts and recovery after injected faults with explicit denominators. Record per-ticket requests, tokens, wall time and errors. Mark unavailable metrics as unmeasured. Synthetic outcomes cannot establish real customer savings.
+
+## Phase 5 results
+
+[Reproduction](KNOWLEDGE.md#reproduction) and [per-question scores](phase5-scores.csv) for implementation `d02c4ec`. The CSV lists one rank per required passage in label order. A dash means absent from the first five. An empty rank means no passage was expected. Coverage requires the correct action and all required IDs. Extra citations are scored separately.
+
+### Embeddings and ingestion
+
+Windows x64, Ryzen 5 PRO 4650U, Python 3.12, MiniLM float32 via ONNX Runtime CPU with two intra-op threads. A standalone run including all 45 sections produced unit vectors of length 384. Maximum input was 72 tokens. Model load including verification took 0.571 s. Median encoding took 14.33 ms and nearest-rank P95 took 22.24 ms. Peak process working set was 221.3 MiB including Python and dependencies. This excludes PostgreSQL, the API and Qwen. A separate import took 0.989 s after model loading. A second sync took 0.289 s with zero changes.
+
+### Raw search
+
+| Split | Method | Recall@5 | MRR@5 | Hit@1 | Median ms | P95 ms |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Dev | BM25 | 91.67% | 0.8190 | 27/36 | 7.74 | 9.61 |
+| Dev | Vector | 97.22% | 0.9398 | 33/36 | 12.59 | 15.76 |
+| Dev | Hybrid | 95.83% | 0.8991 | 31/36 | 12.88 | 15.52 |
+| Test | BM25 | 100% | 0.9074 | 15/18 | 10.39 | 12.87 |
+| Test | Vector | 100% | 0.9722 | 17/18 | 18.53 | 22.55 |
+| Test | Hybrid | 100% | 0.9630 | 17/18 | 19.14 | 23.33 |
+
+Each split ran sequentially in table order against the local PostgreSQL reader. Timing covers all 40 or 20 queries, including negatives and the first query, with a shared database pool. It excludes model startup, HTTP, answer selection and file writes. BM25 rebuilds term counts over this tiny corpus. Vector search uses exact pgvector cosine distance. Hybrid combines the top ten from each ranking with RRF constant 60. No query expansion or metadata labels were supplied in the raw comparison. These single runs are sensitive to warm caches and CPU load.
+
+### Chat evidence
+
+The in-process HTTP test uses the real reader and MiniLM with a raised request cap for sequential evaluation. A mock asserts the general classifier never runs. Chat uses vector retrieval with vocabulary expansion, safety rules and a similarity threshold. It returns at most two excerpts. Development feedback informed the rules. The frozen retrieval test split was scored once.
+
+| Measure | Development | Held out |
+| --- | ---: | ---: |
+| All required IDs on answerable questions | 33/36 | 16/18 |
+| Expected clarification | 2/2 | 1/1 |
+| Expected abstention | 2/2 | 1/1 |
+| Correct action with required evidence | 37/40 | 18/20 |
+| Citation text and metadata match source | 43/43 | 19/19 |
+| Cited passages in the required set | 39/43 | 17/19 |
+| Entire answer exactly composed of source excerpts | 36/36 | 17/17 |
+
+Source fidelity is mechanically verifiable because each factual paragraph quotes its source. This narrow test cannot establish conversational correctness or free-form generation faithfulness. The held-out citation relevance of 89.5% fell short of 95% if judged strictly by required IDs. R009 and R017 each included an extra passage. One example each for clarification and abstention cannot establish robustness. The public test set was authored alongside the handbook and is now spent for tuning purposes.
+
+### Failure analysis
+
+Development misses included a missing payment condition (R005), processing time instead of transit time (R011), and incomplete speaker guidance (R040). In a separate six-case development probe, Qwen falsely promised automatic repayment for R003 despite evidence requiring approval. It also declined R001 despite seeing the deadline. The production handbook path uses excerpts.
+
+On the held-out split the word “approve” triggered a false restriction for R010, a legitimate question about a second approval. R032 needed both the Flex case and Nova tablet. Both ranked in the top two, but the excerpt selector omitted the case. Future work should distinguish questions from requested operations and check coverage of multiple named products. Keep this result fixed and evaluate future revisions on fresh examples. These measurements concern synthetic retrieval only. No claim of operational savings or improvement on the original conversation benchmark follows.

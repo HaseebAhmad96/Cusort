@@ -38,3 +38,7 @@ Expose five validated read tools via chat. Enforce shopper ownership and return 
 ## Phase 5A acceptance
 
 Cover eight handbook topics and all 12 seeded products. Freeze 60 original retrieval cases with explicit expected facts, clarification and abstention labels. Ensure all references resolve, target IDs are disjoint across splits, and no original conversation cases change. Verify local model availability before adoption.
+
+## Phase 5B–5E acceptance
+
+Verify local weights, encode all sections, enforce restricted reads and synchronize changed or removed passages atomically. Compare keyword, vector and hybrid retrieval on fixed evidence. Support category and SKU filters. Quote verifiable sources or decline to answer. Preserve authenticated tool routing, test failure paths and publish measured results with missed targets. No document or model can authorize a write.

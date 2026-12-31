@@ -41,3 +41,9 @@ Use one short section per passage so a reviewer can follow a citation and the ev
 ## Infrastructure remains provisional
 
 Check provider terms, regional access, signup, limits and licensing before adopting external services. Vercel Hobby, Neon, Render and hosted inference are candidates only. Benchmark cold starts, bundle size, connection limits and request duration before committing to a host.
+
+## Phase 5 retrieval and answer selection
+
+Use exact cosine search for chat. It had the highest development Recall@5, MRR@5 and Hit@1. BM25 was faster and hybrid did not justify its additional work. Keep both comparison paths reproducible. Defer reranking until more diverse data reveals a retrieval bottleneck.
+
+The small local generator contradicted the human approval rule in a development probe. Return complete quoted sections with versioned citations. This sacrifices natural synthesis and can miss part of a question. Cosine similarity below 0.40 abstains. Below 0.50 require lexical overlap too. A second passage must be related by category or SKU, within 0.15 of the best hit, at least 0.43 and either add query terms or be within 0.06. These are development heuristics, not calibrated probabilities. Explicit safety and ambiguity rules can preempt search.

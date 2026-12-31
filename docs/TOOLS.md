@@ -43,7 +43,7 @@ Repeat the tracking request with CUSORT_TOKEN_012. The API returns the same guid
 
 ## How a decision is made
 
-The [router](../backend/routing.py) extracts one ORD or SKU reference and uses keywords to choose a validated call. Refund keywords take precedence over payment and tracking keywords. A bare order reference requests status. Multiple references require clarification. These rules cannot interpret every phrasing or multi-intent message. General messages without a recognized reference use local model classification and reviewed guidance. The model cannot issue SQL, pick a customer or authorize an operation.
+The [router](../backend/routing.py) extracts one ORD or SKU reference and uses keywords to choose a validated call. Refund keywords take precedence over payment and tracking keywords. A bare order reference requests status. Multiple references require clarification. These rules cannot interpret every phrasing or multi-intent message. Without a recognized reference, the Phase 5 API routes most questions to the [public handbook](KNOWLEDGE.md). A short list of general messages still uses local classification and reviewed guidance. The model cannot issue SQL, pick a customer or authorize an operation.
 
 The [tool executor](../backend/tools.py) validates the tool and reference, then runs the query with the verified identity under PostgreSQL row security. A repeatable-read transaction keeps the observations consistent across queries. Only validated fields are rendered in replies. A missing record and a database failure follow separate paths.
 

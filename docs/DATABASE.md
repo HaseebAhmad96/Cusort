@@ -15,7 +15,7 @@ docker compose up -d --wait db
 
 The credential generator creates two random passwords in the ignored `.env`. It refuses to replace an existing file. If you already use that file, supply two different strong random values under the names in [.env.example](../.env.example). Keep the same credentials for the lifetime of the volume. PostgreSQL reads the initialization settings and [reader role setup](../database/roles.sql) only on an empty volume. Editing the file will not rotate existing database passwords. Never publish the file, expanded Compose configuration or container environment.
 
-The [Compose service](../compose.yaml) uses PostgreSQL 17 on `127.0.0.1:55433` with named volume `cusort_pgdata`. The pinned image tag was already cached on the development machine. A new machine may need an image download. The vector extension is unused. Check the port with `docker compose ps`. If unavailable, resolve any port conflict before starting.
+The [Compose service](../compose.yaml) uses PostgreSQL 17 on `127.0.0.1:55433` with named volume `cusort_pgdata`. The pinned image tag was already cached on the development machine. A new machine may need an image download. Migration 0003 enables the vector extension for [handbook retrieval](KNOWLEDGE.md#local-setup). Downgrading 0003 removes the handbook table and leaves the shared extension installed. Check the port with `docker compose ps`. If unavailable, resolve any port conflict before starting.
 
 For later sessions use `docker compose up -d --wait db` and apply any new migrations. Use `docker compose stop db` to release memory while keeping records. Avoid removing the volume. Run the seed only for an empty or unchanged demo. Alembic tracks revisions in its own bookkeeping table.
 
@@ -67,7 +67,7 @@ Phase 4 extends the 228 original rows to 420. After applying migration 0002, rer
 ## Trust boundary
 
 - `cusort_admin` owns the local database. Use it only for maintenance, fixture loading and isolated tests. It bypasses row security.
-- `cusort_reader` has SELECT on the eight tables. Seven use row-level security. The catalog is shared. Child records are visible only through an order visible to the current customer.
+- `cusort_reader` has SELECT on the eight shop tables and the public handbook table. Seven use row-level security. The catalog is shared. Child records are visible only through an order visible to the current customer.
 - [customer_read](../backend/db/connection.py) sets the customer ID for one transaction. Commit and rollback both clear the setting before pool reuse. Without an ID, private tables return no rows.
 - The application supplies the trusted identity. Anyone with the reader password and arbitrary SQL access could change that setting. Never expose database credentials or accept a customer identity from chat. Authentication and authorization remain separate work.
 

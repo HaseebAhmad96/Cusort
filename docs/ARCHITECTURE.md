@@ -84,7 +84,28 @@ The [tools walkthrough](TOOLS.md) covers access, examples, policy decisions and 
 
 ## Phase 5A knowledge and evaluation
 
-The [Markdown handbook](KNOWLEDGE.md) defines public synthetic evidence. A separate evaluation file maps questions to section IDs and expected facts. Only questions may reach retrieval. The evaluator compares ranked IDs with the labels afterward. The API still follows the Phase 4 paths.
+The [Markdown handbook](KNOWLEDGE.md) defines public synthetic evidence. A separate evaluation file maps questions to section IDs and expected facts. Only questions may reach retrieval. The evaluator compares ranked IDs with the labels afterward. The API retains Phase 4 precedence for explicit order and SKU references.
+
+## Phase 5 public retrieval
+
+```mermaid
+flowchart LR
+    Files[Markdown] --> Import[Validate and embed with MiniLM]
+    Import --> DB[(PostgreSQL vector table)]
+    Input[Chat] --> Route{Reference or general question}
+    Route -->|ORD or SKU| Tool[Authenticated tool path]
+    Route -->|Greeting or general order| Classifier[Local classifier]
+    Route -->|Handbook question| Guard[Restrict, clarify or search]
+    Guard --> Query[Normalize and embed query]
+    Query --> Search[Exact cosine search]
+    DB --> Search
+    Search --> Check[Check against local handbook]
+    Check --> Reply[Quote with citations or abstain]
+```
+
+Only the ingestion command uses administrative credentials. The service reads public sections as the reader without any customer identity. A missing or changed section fails closed with HTTP 503. The chat worker compares database metadata and bodies with the local snapshot loaded at startup. This full scan is affordable for 45 passages. A larger collection would need a different integrity check and indexed search.
+
+The API exposes optional `evidence_action` and `citations` fields. Numbered paragraphs map to citation entries in order. Each entry includes a passage ID, document title, heading and version. Unsupported and unclear questions return no citations. A restricted request can return the existing restricted response instead. Raw text never selects a SQL operation through the handbook path. No knowledge result enters an LLM prompt in production.
 
 ## Planned application
 

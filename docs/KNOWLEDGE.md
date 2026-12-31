@@ -41,6 +41,38 @@ The first command reports aggregate label counts. The second checks both splits,
 | onnx/model.onnx | 90,405,214 | `6fd5d72fe4589f189f8ebc006442dbb529bb7ce38f8082112682524616046452` |
 | tokenizer.json | 466,247 | `be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037` |
 
-The anonymous ONNX HEAD request succeeded on this machine. The ONNX hash comes from Hub metadata and still needs verification against downloaded bytes. The tokenizer digest was measured locally. No hosted inference, account, billing activation or card was needed. [Hub limits](https://huggingface.co/docs/hub/rate-limits) list 3,000 anonymous resolver requests per IP per five minutes, subject to change. Cache both artifacts locally, bound retries and stop on quota errors.
+The anonymous ONNX HEAD request succeeded on this machine. The downloaded ONNX bytes matched the SHA-256 from Hub metadata. The tokenizer digest was measured locally. No hosted inference, account, billing activation or card was needed. [Hub limits](https://huggingface.co/docs/hub/rate-limits) list 3,000 anonymous resolver requests per IP per five minutes, subject to change. Cache both artifacts locally, bound retries and stop on quota errors.
 
-PyPI listed compatible Windows x64 Python 3.12 wheels for [ONNX Runtime](https://pypi.org/project/onnxruntime/) (MIT), [Tokenizers](https://pypi.org/project/tokenizers/) (Apache 2.0), [NumPy](https://pypi.org/project/numpy/) (BSD and bundled notices) and the [pgvector Python adapter](https://pypi.org/project/pgvector/) (MIT, platform independent). The [database extension](https://github.com/pgvector/pgvector/blob/master/LICENSE) ships in the existing local image. Phase 5A adds no dependencies. Verify the resolved versions, runtime compatibility, memory and CPU latency before relying on this stack. A small local corpus allows exact vector search and in-process BM25 without a separate search service.
+PyPI listed compatible Windows x64 Python 3.12 wheels for [ONNX Runtime](https://pypi.org/project/onnxruntime/) (MIT), [Tokenizers](https://pypi.org/project/tokenizers/) (Apache 2.0), [NumPy](https://pypi.org/project/numpy/) (BSD and bundled notices) and the [pgvector Python adapter](https://pypi.org/project/pgvector/) (MIT, platform independent). The [database extension](https://github.com/pgvector/pgvector/blob/master/LICENSE) ships in the existing local image. Phase 5B uses the versions pinned in [requirements.txt](../requirements.txt). See [measurements](EVALUATION.md#phase-5-results) for CPU and memory limitations. A small local corpus allows exact vector search and in-process BM25 without a separate search service.
+
+## Local setup
+
+Use the [database setup](DATABASE.md#first-start) first. For an existing Phase 4 installation, keep your current volume and credentials. From the project root run the following in PowerShell.
+
+```powershell
+uv pip install -r requirements.txt -r requirements-phase1.txt
+docker compose up -d --wait db
+.venv\Scripts\python -m alembic upgrade head
+.venv\Scripts\python -m backend.knowledge.artifacts
+.venv\Scripts\python -m backend.knowledge.ingest
+.venv\Scripts\python -m backend.knowledge.ingest
+```
+
+Expect 45 passages and zero updates on the second import. The installer verifies cached files, makes one anonymous request per missing file with a 90-second socket timeout and makes no automatic retries. The runtime never downloads weights. Stop on quota errors. A checksum mismatch requires inspection before replacing the affected cache file.
+
+Start the [API](../README.md#start-the-local-api) after ingestion. General shop questions need no demo token. Explicit order and SKU references retain the authenticated lookup path. For product specifications use a product name such as Wave speaker. The server snapshots the handbook at startup. Restart it after approved changes and re-ingestion.
+
+The importer uses an advisory lock and one transaction. It skips identical section records, upserts changed records and removes sections absent from the source. Review document deletions before running it. It rejects an empty handbook and duplicate IDs. A model revision change forces re-embedding. Bump the stored revision if the embedding pipeline changes independently of the weights.
+
+## Reproduction
+
+Stop the API before benchmarking to reduce CPU contention. Only the optional generation probe requires the Phase 1 Qwen files. The other commands need the indexed database and MiniLM.
+
+```powershell
+.venv\Scripts\python -m evaluation.embedding
+.venv\Scripts\python -m evaluation.search
+.venv\Scripts\python -m evaluation.answers
+.venv\Scripts\python -m evaluation.generation_probe
+```
+
+The search and answer evaluators default to development. For reproduction of the frozen Phase 5 run only, use `--split test` with each of those two commands at revision `d02c4ec`. Outputs in `results/` are local and replaced on subsequent runs. Keep future tuning independent from the published test cases.

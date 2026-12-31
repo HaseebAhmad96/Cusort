@@ -1,0 +1,61 @@
+id,split,bm25_ranks,vector_ranks,hybrid_ranks,action,citations,required_coverage
+R001,dev,5,1,1,answer,returns-refunds#return-window,1
+R002,dev,1,1,1,answer,returns-refunds#return-window,1
+R003,dev,1,1,1,answer,returns-refunds#whole-order-eligibility,1
+R004,dev,-,1,5,answer,returns-refunds#whole-order-eligibility returns-refunds#existing-requests,1
+R005,dev,- 1,5 1,- 1,answer,returns-refunds#return-window,0
+R006,dev,1,1,1,answer,returns-refunds#late-returns,1
+R007,dev,1 2,1 2,1 2,answer,returns-refunds#return-window returns-refunds#late-returns,1
+R011,dev,-,2,3,answer,shipping#order-processing,0
+R012,dev,1,1,1,answer,shipping#delivery-estimates,1
+R013,dev,1 2,2 1,2 1,answer,shipping#delivery-estimates shipping#order-processing,1
+R014,dev,1,1,1,answer,shipping#tracking-updates shipping#delayed-parcels,1
+R015,dev,5,1,1,answer,shipping#tracking-updates,1
+R019,dev,3,-,-,answer,payments#checkout-methods,1
+R020,dev,1,1,1,answer,payments#checkout-methods,1
+R021,dev,1,1,1,answer,payments#payment-states,1
+R022,dev,1,1,1,answer,payments#payment-states,1
+R023,dev,1,1,1,answer,payments#failed-payment,1
+R027,dev,1,1,1,answer,products#sku-001-atlas-backpack,1
+R028,dev,2,1,1,answer,products#sku-002-wave-speaker,1
+R029,dev,1,1,1,answer,products#sku-003-mini-charger,1
+R030,dev,1,1,1,answer,products#sku-004-north-jacket,1
+R031,dev,2,1,1,answer,products#sku-005-luna-desk-lamp,1
+R035,dev,1,1,1,answer,troubleshooting#sku-002-wave-speaker-pairing,1
+R036,dev,1,1,1,answer,troubleshooting#sku-002-wave-speaker-audio,1
+R037,dev,1,1,1,answer,troubleshooting#sku-005-luna-desk-lamp-power,1
+R038,dev,1,1,1,answer,troubleshooting#sku-007-quiet-keyboard-input,1
+R039,dev,1 2,1 2,1 2,answer,products#sku-007-quiet-keyboard troubleshooting#sku-007-quiet-keyboard-input,1
+R040,dev,3 1,4 1,3 1,answer,troubleshooting#sku-002-wave-speaker-pairing,0
+R043,dev,1,1,1,answer,warranty#coverage-period,1
+R044,dev,4,1,3,answer,warranty#coverage-period,1
+R045,dev,1,1,1,answer,warranty#exclusions warranty#coverage-period,1
+R046,dev,- 2,1 2,3 2,answer,warranty#exclusions warranty#coverage-period,1
+R049,dev,1,1,1,answer,account-security#private-information,1
+R050,dev,1,3,1,answer,account-security#order-privacy,1
+R051,dev,1,1,1,answer,faq#product-availability,1
+R052,dev,1,1,1,answer,faq#order-cancellation,1
+R055,dev,,,,abstain,,1
+R056,dev,,,,abstain,,1
+R057,dev,,,,clarify,,1
+R058,dev,,,,clarify,,1
+R008,test,1,1,1,answer,returns-refunds#existing-requests,1
+R009,test,2,1,1,answer,returns-refunds#unclear-records returns-refunds#return-window,1
+R010,test,1,1,1,restricted,,0
+R016,test,3,1,1,answer,shipping#delayed-parcels,1
+R017,test,2,2,3,answer,shipping#delayed-parcels shipping#missing-delivery,1
+R018,test,1,1,1,answer,shipping#address-changes,1
+R024,test,1,1,1,answer,payments#duplicate-charges,1
+R025,test,1,1,1,answer,payments#payment-disputes,1
+R026,test,1,1,1,answer,payments#duplicate-charges,1
+R032,test,1 2,2 1,1 2,answer,products#sku-012-nova-tablet,0
+R033,test,1,1,1,answer,products#sku-006-orbit-watch,1
+R034,test,1,1,1,answer,products#sku-008-steel-bottle,1
+R041,test,1,1,1,answer,troubleshooting#sku-010-pocket-radio-reception,1
+R042,test,1,1,1,answer,troubleshooting#sku-012-nova-tablet-network,1
+R047,test,1,1,1,answer,warranty#making-a-claim,1
+R048,test,1,1,1,answer,warranty#repair-or-replacement,1
+R053,test,1,1,1,answer,account-security#suspicious-messages,1
+R054,test,1,1,1,answer,faq#gift-wrapping,1
+R059,test,,,,abstain,,1
+R060,test,,,,clarify,,1

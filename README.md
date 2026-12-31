@@ -2,9 +2,15 @@
 
 **Can a support assistant choose a safe next step for an online shopper?**
 
-Cusort is an independent AI engineering portfolio project by Haseeb Ahmad. The planned application will track simulated orders, answer policy questions with citations and route refund requests for human approval.
+Cusort is an independent AI engineering portfolio project by Haseeb Ahmad. It tracks simulated orders and answers handbook questions with citations. The human approval workflow is planned.
 
 The **local FastAPI demo** now checks orders, shipments, stock, payment status and refund eligibility against a synthetic PostgreSQL shop. No tool writes financial records or approves requests. Use synthetic data only.
+
+## Try a cited answer
+
+After the [Python setup](#quick-start) and [local database setup](docs/DATABASE.md#first-start), [index the handbook](docs/KNOWLEDGE.md#local-setup) and start the API. Ask **What is your return policy?** without a token. Chat quotes the shop handbook and returns versioned passage IDs. Individual orders still require authentication.
+
+On a [20-question held-out retrieval benchmark](docs/EVALUATION.md#phase-5-results), the chat route covered the required evidence or fallback on 18 questions. Two failures involved overblocking and incomplete evidence. This is a small synthetic test.
 
 ## Try an order lookup
 
@@ -40,7 +46,7 @@ Expand-Archive .models/llama.zip .models/llama -Force
 
 ## Start the local API
 
-For general classification only, use the model setup above. For order or product lookups, complete the [database and token setup](docs/TOOLS.md#local-walkthrough) first. Start one worker from the project root.
+For greetings and broad order classification, use the Qwen setup above. Handbook queries use local MiniLM and PostgreSQL. Missing handbook resources return HTTP 503. For order or product lookups, complete the [database and token setup](docs/TOOLS.md#local-walkthrough) first. Start one worker from the project root.
 
 ```powershell
 .venv\Scripts\python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --no-access-log
@@ -68,7 +74,7 @@ The full default run scores 40 development cases. Inspect individual predictions
 
 ## Explore
 
-- [Synthetic handbook and retrieval benchmark](docs/KNOWLEDGE.md) with 45 sections and 60 labeled questions. Chat integration is planned.
+- [Synthetic handbook and retrieval benchmark](docs/KNOWLEDGE.md) with 45 sections and 60 labeled questions. Includes setup and reproduction instructions.
 - [Evaluation protocol and measurements](docs/EVALUATION.md)
 - [Dataset](evaluation/cases.csv) and [scorer](evaluation/baseline.py)
 - [Requirements](docs/REQUIREMENTS.md) and [architecture diagrams](docs/ARCHITECTURE.md)
