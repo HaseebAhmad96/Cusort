@@ -146,6 +146,36 @@ def test_concurrent_calls_do_not_queue(model):
     asyncio.run(run())
 
 
+@pytest.mark.anyio
+async def test_public_evidence_and_outage(model, monkeypatch):
+    from unittest.mock import Mock
+
+    from backend.knowledge.search import Hit
+    from backend.knowledge.store import corpus
+
+    search = Mock()
+    section = corpus()["returns-refunds#return-window"]
+    search.find.return_value = [Hit(section, 0, 0.82)]
+    monkeypatch.setattr(main, "Encoder", Mock())
+    monkeypatch.setattr(main, "Search", Mock(return_value=search))
+    app = main.create_app(model, reader=Mock(), tokens={}, handbook=True)
+    async with api_client(app) as client:
+        ask = {"message": "What is the return window?"}
+        result = (await client.post(CHAT, json=ask)).json()
+        assert result["citations"][0]["version"] == 1
+        assert result["reply"].endswith(section.body)
+        assert "tool" not in result
+        search.find.side_effect = RuntimeError("secret")
+        failed = await client.post(CHAT, json=ask)
+        assert failed.status_code == 503 and "secret" not in failed.text
+        assert (
+            await client.post(CHAT, json={"message": "Refund ORD-1042"})
+        ).status_code == 401
+        assert (await client.get("/health")).is_success
+        model.classify.assert_not_awaited()
+        assert search.find.call_count == 2
+
+
 @pytest.mark.parametrize(
     ("finish", "content"),
     [

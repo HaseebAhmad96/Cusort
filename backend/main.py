@@ -1,5 +1,7 @@
 import asyncio
+import logging
 import math
+import re
 import time
 from collections import deque
 from contextlib import asynccontextmanager
@@ -19,12 +21,16 @@ from swagger_ui_bundle import swagger_ui_path
 from . import tools
 from .db.connection import engine
 from .demo import demo_tokens, identify
+from .knowledge.answer import answer, guard
+from .knowledge.embed import Encoder
+from .knowledge.search import Search
 from .provider import Classifier, InvalidPrediction, Unavailable, local_classifier
 from .routing import INTENTS, route
 from .schemas import REPLIES, ChatRequest, ChatResponse, Error, Health
 
 TIMEOUT = 15.0
 PER_MINUTE = 10
+logger = logging.getLogger(__name__)
 
 
 bearer = HTTPBearer(
@@ -37,17 +43,27 @@ def create_app(
     *,
     reader: Engine | None = None,
     tokens: dict[str, str] | None = None,
+    handbook: bool = False,
 ) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         app.state.tokens = demo_tokens() if tokens is None else tokens
         app.state.reader = reader
-        if reader is None and app.state.tokens:
+        app.state.search = None
+        if reader is None and (app.state.tokens or handbook):
             try:
                 app.state.reader = engine("reader")
             except RuntimeError:
                 pass  # Missing database credentials. Classification remains available.
         try:
+            if handbook and app.state.reader is not None:
+                try:
+                    app.state.search = Search(app.state.reader, Encoder())
+                except Exception as exc:  # noqa: BLE001 - isolate native tokenizer and ONNX failures
+                    logger.warning(
+                        "Handbook startup failed (%s). Check model and handbook files.",
+                        type(exc).__name__,
+                    )
             if classifier is not None:
                 app.state.classifier = classifier
                 yield
@@ -61,7 +77,7 @@ def create_app(
 
     api = FastAPI(
         title="Cusort",
-        version="0.4.0",
+        version="0.5.0",
         lifespan=lifespan,
         description="Synthetic shop. Authorize with a demo token for read-only order and SKU lookups. No financial actions.",
         docs_url=None,
@@ -108,7 +124,7 @@ def create_app(
         body: ChatRequest,
         auth: Annotated[HTTPAuthorizationCredentials | None, Security(bearer)],
     ) -> ChatResponse:
-        """Read one synthetic record by reference or classify a general message."""
+        """Read a scoped shop record, quote the public handbook or classify a general request."""
         provider: Classifier | None = api.state.classifier
         now = time.monotonic()
         while calls and now - calls[0] >= 60:
@@ -151,6 +167,26 @@ def create_app(
                     if result
                     else "I couldn't find that reference in your demo account.",
                 )
+            if handbook:
+                guarded = guard(body.message)
+                if guarded:
+                    return guarded
+                if not re.fullmatch(
+                    r"(hi|hello|hey|thanks|thank you|help|where is my order|track my order|check my order|refund my order)[.!? ]*",
+                    body.message,
+                    re.IGNORECASE,
+                ):
+                    if api.state.search is None:
+                        raise HTTPException(503, "Handbook unavailable.")
+                    try:
+                        return await asyncio.to_thread(
+                            answer, api.state.search, body.message
+                        )
+                    except Exception as exc:  # noqa: BLE001 - redact native model and DB errors
+                        logger.warning(
+                            "Handbook query failed (%s).", type(exc).__name__
+                        )
+                        raise HTTPException(503, "Handbook unavailable.") from None
             if provider is None:
                 raise HTTPException(503, "Local model unavailable.")
             try:
@@ -167,4 +203,4 @@ def create_app(
     return api
 
 
-app = create_app()
+app = create_app(handbook=True)

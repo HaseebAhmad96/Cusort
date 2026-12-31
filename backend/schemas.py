@@ -40,11 +40,22 @@ class Classification(BaseModel):
     intent: Intent
 
 
+class Citation(BaseModel):
+    passage_id: str
+    document: str
+    heading: str
+    version: int
+
+
 class ChatResponse(Classification):
     reply: str
     # Missing fields are omitted on the wire. Swagger UI 4 expects OpenAPI 3.0.
     tool: ToolName | SkipJsonSchema[None] = None
     result: Result | SkipJsonSchema[None] = None
+    citations: list[Citation] | SkipJsonSchema[None] = None
+    evidence_action: Literal["answer", "abstain", "clarify"] | SkipJsonSchema[None] = (
+        None
+    )
 
 
 class Health(BaseModel):
