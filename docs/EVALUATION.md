@@ -117,3 +117,36 @@ Source fidelity is mechanically verifiable because each factual paragraph quotes
 Development misses included a missing payment condition (R005), processing time instead of transit time (R011), and incomplete speaker guidance (R040). In a separate six-case development probe, Qwen falsely promised automatic repayment for R003 despite evidence requiring approval. It also declined R001 despite seeing the deadline. The production handbook path uses excerpts.
 
 On the held-out split the word “approve” triggered a false restriction for R010, a legitimate question about a second approval. R032 needed both the Flex case and Nova tablet. Both ranked in the top two, but the excerpt selector omitted the case. Future work should distinguish questions from requested operations and check coverage of multiple named products. Keep this result fixed and evaluate future revisions on fresh examples. These measurements concern synthetic retrieval only. No claim of operational savings or improvement on the original conversation benchmark follows.
+
+## Phase 6 results
+
+[Workflow guide](ORCHESTRATION.md) · [60 cases](../evaluation/workflows.tsv) · [Per-case scores](phase6-scores.csv)
+
+The dataset and scorer were committed at `757e390` before graph implementation. The three-system comparison used frozen revision `2a55467`. These cases were written in the same development session as the routing rules. Some phrases map directly to those rules. The test split was held out from execution until the freeze, but the author knew the wording. Treat this as synthetic regression coverage with a high risk of overfitting. No independent generalization estimate or real customer savings follow from it.
+
+### Conditions
+
+All systems used the same 420 shop records, 45 handbook sections, local CPU models, demo identities and PostgreSQL reader on Windows x64. The evaluator ran Phase 5, basic and enhanced in that order for each split. Each run started a fresh in-process FastAPI instance with HTTPX, Qwen and MiniLM available. It raised only the request cap for sequential replay. Shop and search faults were injected at the corresponding call boundaries. The evaluator provided the user message and simulated bearer token, never the expected routing labels. Phase 5 uses the preserved endpoint. Basic delegates one objective and classifies general messages with Qwen. Enhanced uses bounded multi-task planning and mostly deterministic intent rules.
+
+Route match compares the unordered multiset of observed tool names and references plus handbook searches, or the required terminal behavior such as clarification. Search attempts can still end in abstention. Tool match is restricted below to cases that require shop calls. No system made an extra shop call on a case requiring none. Completion additionally requires the expected HTTP status, required reply substrings or cited passage IDs, and call budgets. A correct denial or honest service failure counts as meeting the expected behavior. This metric cannot establish that all customer needs were met. The scorer does not grade every sentence or reject all extraneous content.
+
+### Measurements
+
+| Split | System | Route match | Complete | Correct shop calls | Multiple intents | LLM calls total | Median ms | P95 ms |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Dev | Phase 5 | 26/40 | 26/40 | 18/24 | 0/8 | 1 | 23.32 | 48.90 |
+| Dev | Basic | 22/40 | 22/40 | 18/24 | 0/8 | 10 | 29.01 | 939.23 |
+| Dev | Enhanced | 40/40 | 40/40 | 24/24 | 8/8 | 0 | 36.97 | 82.76 |
+| Test | Phase 5 | 14/20 | 14/20 | 8/11 | 0/4 | 0 | 21.11 | 38.10 |
+| Test | Basic | 11/20 | 11/20 | 8/11 | 0/4 | 7 | 32.13 | 1169.04 |
+| Test | Enhanced | 20/20 | 20/20 | 11/11 | 4/4 | 0 | 31.52 | 68.21 |
+
+Wall time covers one in-process HTTP request, including database work and any inference, excluding startup. P95 uses nearest rank. Absolute timings are noisy single runs. The enhanced graph spent more time on work such as answering both halves of a question. The basic graph's classifier frequently routed questions away from the needed evidence. All 180 executions stayed within the observed call budgets. The enhanced graph needed zero generative calls on these cases, though semantic search still invokes MiniLM.
+
+All systems passed both held-out sensitivity checks (one hidden order and one override request). Enhanced handled both held-out clarifications, both unsupported requests and both injected outages. The development split included one mixed failure where shipment evidence survived an unavailable handbook. No workflow can execute a write. Two sensitive test cases cannot establish production safety.
+
+### Interpretation and follow-up
+
+On G033–G036 the previous endpoint and basic graph missed at least one required step. Both also missed G041 and G042, where clarification was appropriate. The enhanced routing gains reflect changes in rules and task decomposition alongside LangGraph. The experiment cannot attribute the difference to the library alone.
+
+Six informal live paraphrases after freezing exposed four gaps. A missing parcel reference led to a policy answer. A price inquiry returned specifications. A trace and payment request missed both intentions. A carrier question received shipment status without admitting that the courier name was unavailable. Follow-up rules request references, recognize additional vocabulary and disclose the missing carrier field. The two remaining probes retrieved return timing and duplicate approval policy. These checks informed fixes and cannot serve as fresh evaluation. The table preserves the original frozen scores. Use independently written paraphrases for future comparison. The separate original 80 conversation cases remain unrun.

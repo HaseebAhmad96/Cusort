@@ -42,6 +42,13 @@
 - Froze the configuration at `d02c4ec` and evaluated the separate 20-question retrieval split. [Results and failures](EVALUATION.md#phase-5-results) include 18/20 complete evidence or fallback outcomes. The original 80 held-out **conversation** cases remain reserved.
 - All 78 tests passed with PostgreSQL enabled. Ruff and migration checks passed. A temporary live HTTP server verified local citations, fallbacks, tool isolation and the classifier, then shut down.
 
+## Phase 6 complete
+
+- Froze 60 new orchestration cases and compared the prior router, basic graph and enhanced graph. Published [per-case outcomes](phase6-scores.csv) and [limitations](EVALUATION.md#phase-6-results).
+- Added the supervisor, scoped specialist nodes, bounded sequential routing, evidence checks, redacted events and partial failure reporting. The [walkthrough](ORCHESTRATION.md) covers setup and use.
+- A separate live check revealed four paraphrase gaps. Corrected missing-reference handling, payment and tracking vocabulary and disclosure of missing carrier data. Verified the fixes with a temporary HTTP server, then shut it down. All 100 tests passed with PostgreSQL enabled. Alembic reported no drift.
+- No sensitive writes, persistent sessions or new external services. The original 80 conversation cases remain reserved for Phase 9.
+
 ## Next gate
 
-Await explicit Phase 6 approval for LangGraph orchestration. Plan a small independent routing baseline, bounded execution and a comparison with current behavior. Carry forward false restrictions and multi-product omissions. Use fresh evaluation cases for changes informed by the public Phase 5 test results.
+Await explicit Phase 7 approval. Plan isolated conversation persistence, role-bound staff approval, revalidation, audit records and idempotency before implementing any sensitive writes.

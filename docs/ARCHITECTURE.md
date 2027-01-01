@@ -128,3 +128,24 @@ flowchart TD
 ```
 
 Use deterministic branches for permissions, policy arithmetic and writes. A model can propose a next step. The backend must authorize and validate it. Store pending approvals durably so a human decision can resume work in a separate request. Keep model selection separate from routing. Start with one verified provider and add fallbacks only when justified.
+
+## Phase 6 LangGraph
+
+```mermaid
+flowchart TD
+    API[FastAPI and token validation] --> Plan[Supervisor]
+    Plan --> Next{Next task}
+    Next --> Orders[Orders and shipments]
+    Next --> Billing[Payments and refund checks]
+    Next --> Knowledge[Stock or public handbook]
+    Next --> General[General classification]
+    Orders --> Check[Validate result]
+    Billing --> Check
+    Knowledge --> Check
+    General --> Check
+    Check --> Next
+    Next -->|No tasks left| Final[Combine results and citations]
+    Final --> Reply[Response and redacted events]
+```
+
+The [orchestration walkthrough](ORCHESTRATION.md) describes the current API. The earlier diagrams document previous stages. Each specialist is a bounded graph node with an allowlist of operations. State contains the message, plan, partial responses and events. A separate immutable runtime context supplies validated identity and local dependencies. No checkpoint is stored. LangGraph conditional edges advance the task cursor. An authorization or verification failure stops the run. A service outage can yield partial evidence.

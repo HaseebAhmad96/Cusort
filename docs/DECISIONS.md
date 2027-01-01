@@ -47,3 +47,11 @@ Check provider terms, regional access, signup, limits and licensing before adopt
 Use exact cosine search for chat. It had the highest development Recall@5, MRR@5 and Hit@1. BM25 was faster and hybrid did not justify its additional work. Keep both comparison paths reproducible. Defer reranking until more diverse data reveals a retrieval bottleneck.
 
 The small local generator contradicted the human approval rule in a development probe. Return complete quoted sections with versioned citations. This sacrifices natural synthesis and can miss part of a question. Cosine similarity below 0.40 abstains. Below 0.50 require lexical overlap too. A second passage must be related by category or SKU, within 0.15 of the best hit, at least 0.43 and either add query terms or be within 0.06. These are development heuristics, not calibrated probabilities. Explicit safety and ambiguity rules can preempt search.
+
+## Phase 6 coordination
+
+Run [LangGraph](https://pypi.org/project/langgraph/1.3.6/) locally with Python 3.12, pinned to 1.3.6 under MIT. Anonymous package installation and local graph execution worked on the development machine. No service registration, cloud plan, payment details or hosted quota. The package installs a LangSmith client transitively. Disable tracing per invocation. Local CPU and memory are the practical limits.
+
+Keep the existing Phase 5 router as a server-selected comparison. Compare a basic supervisor that uses Qwen to route general messages with a sequential graph that plans bounded reads from explicit references and independent questions. Both use the same authenticated tools, embedding model, corpus and local classifier. The enhanced path handles common requests deterministically and reserves classification for a short list of generic utterances. This makes routes auditable and limits cost. It also makes behavior sensitive to phrasing. No independent generative model per worker or autonomous financial actions.
+
+An agent can recommend review. Durable staff assignment and idempotent decisions require separate approval in Phase 7.

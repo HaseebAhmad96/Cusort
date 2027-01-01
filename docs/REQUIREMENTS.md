@@ -42,3 +42,7 @@ Cover eight handbook topics and all 12 seeded products. Freeze 60 original retri
 ## Phase 5B–5E acceptance
 
 Verify local weights, encode all sections, enforce restricted reads and synchronize changed or removed passages atomically. Compare keyword, vector and hybrid retrieval on fixed evidence. Support category and SKU filters. Quote verifiable sources or decline to answer. Preserve authenticated tool routing, test failure paths and publish measured results with missed targets. No document or model can authorize a write.
+
+## Phase 6 acceptance
+
+Freeze 60 new workflow scenarios before tuning. Compare the Phase 5 endpoint with a single-specialist graph and a bounded enhanced graph on identical local fixtures. Keep authentication, ownership and writes outside model control. Exercise multi-intent routing, redacted traces, clarification, unsupported questions, wrong references, outages and budgets. Report routing, tool choice, completion, model calls and latency with denominators and missed targets. Preserve the original 80 held-out conversations.

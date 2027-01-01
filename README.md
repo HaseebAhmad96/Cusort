@@ -6,6 +6,12 @@ Cusort is an independent AI engineering portfolio project by Haseeb Ahmad. It tr
 
 The **local FastAPI demo** now checks orders, shipments, stock, payment status and refund eligibility against a synthetic PostgreSQL shop. No tool writes financial records or approves requests. Use synthetic data only.
 
+## Try a multi-step request
+
+The [LangGraph walkthrough](docs/ORCHESTRATION.md) shows how to ask **Is ORD-2041 eligible for a refund and what is the return window?** as the demo owner. The supervisor combines a scoped eligibility check with cited policy evidence. The response records the steps and flags human review. No request is submitted.
+
+The [Phase 6 comparison](docs/EVALUATION.md#phase-6-results) covers 60 synthetic scenarios and three workflows. The enhanced graph passed all 20 held-out checks. Additional paraphrases exposed routing gaps, so treat the benchmark as regression coverage. See [individual scores](docs/phase6-scores.csv).
+
 ## Try a cited answer
 
 After the [Python setup](#quick-start) and [local database setup](docs/DATABASE.md#first-start), [index the handbook](docs/KNOWLEDGE.md#local-setup) and start the API. Ask **What is your return policy?** without a token. Chat quotes the shop handbook and returns versioned passage IDs. Individual orders still require authentication.

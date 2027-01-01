@@ -15,3 +15,5 @@ Phase 4 connects chat to five read-only tools. It adds typed results, determinis
 Phase 5A adds eight original synthetic handbook documents, 60 labeled retrieval questions, a validated benchmark loader and integrity tests. The handbook uses existing shop names and refund rules. Other specifications and policies are fictional fixtures.
 
 Phase 5B–5E adds a checksum-verified local embedding pipeline, PostgreSQL vector migration, repeatable ingestion, BM25, exact vector search, RRF, metadata filters, cited extractive chat replies, model failure analysis and reproducible [retrieval scores](phase5-scores.csv). MiniLM weights and tokenizer remain external. The shop rules and retrieval evaluation are independently authored.
+
+Phase 6 adds two independently built LangGraph workflows, typed request plans, scoped specialist operations, result checks, redacted events, partial failure handling and a 60-case orchestration benchmark. The preserved Phase 5 path and the basic graph are Cusort baselines. No upstream source or performance measurements were used.
