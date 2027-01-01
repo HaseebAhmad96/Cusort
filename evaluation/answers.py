@@ -19,7 +19,7 @@ async def run(split: Split):
     sample = cases(split)
     index = corpus()
     provider = AsyncMock()
-    app = main.create_app(provider, handbook=True, tokens={})
+    app = main.create_app(provider, handbook=True, tokens={}, workflow="phase5")
     results = Path("results")
     results.mkdir(exist_ok=True)
     records = []

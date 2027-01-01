@@ -5,7 +5,7 @@ import re
 import time
 from collections import deque
 from contextlib import asynccontextmanager
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import FastAPI, HTTPException, Request, Security
 from fastapi.exceptions import RequestValidationError
@@ -27,6 +27,7 @@ from .knowledge.search import Search
 from .provider import Classifier, InvalidPrediction, Unavailable, local_classifier
 from .routing import INTENTS, route
 from .schemas import REPLIES, ChatRequest, ChatResponse, Error, Health
+from .workflow import graph
 
 TIMEOUT = 15.0
 PER_MINUTE = 10
@@ -44,7 +45,10 @@ def create_app(
     reader: Engine | None = None,
     tokens: dict[str, str] | None = None,
     handbook: bool = False,
+    workflow: Literal["phase5", "basic", "enhanced"] = "enhanced",
 ) -> FastAPI:
+    runner = None if workflow == "phase5" else graph.build(workflow)
+
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         app.state.tokens = demo_tokens() if tokens is None else tokens
@@ -77,7 +81,7 @@ def create_app(
 
     api = FastAPI(
         title="Cusort",
-        version="0.5.0",
+        version="0.6.0",
         lifespan=lifespan,
         description="Synthetic shop. Authorize with a demo token for read-only order and SKU lookups. No financial actions.",
         docs_url=None,
@@ -124,7 +128,7 @@ def create_app(
         body: ChatRequest,
         auth: Annotated[HTTPAuthorizationCredentials | None, Security(bearer)],
     ) -> ChatResponse:
-        """Read a scoped shop record, quote the public handbook or classify a general request."""
+        """Run a bounded workflow over scoped shop tools and public evidence."""
         provider: Classifier | None = api.state.classifier
         now = time.monotonic()
         while calls and now - calls[0] >= 60:
@@ -138,6 +142,17 @@ def create_app(
             raise HTTPException(429, "Chat busy.", headers={"Retry-After": "1"})
         async with slot:
             calls.append(now)
+            if runner is not None:
+                context = graph.Context(
+                    owner=identify(api.state.tokens, auth.credentials if auth else ""),
+                    reader=api.state.reader,
+                    search=api.state.search,
+                    classifier=provider,
+                    handbook=handbook,
+                    timeout=TIMEOUT,
+                )
+                return await graph.execute(runner, body.message, context)
+            # Frozen Phase 5 comparison path. The client cannot select a workflow.
             plan = route(body.message)
             if isinstance(plan, ChatResponse):
                 return plan

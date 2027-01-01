@@ -138,7 +138,7 @@ async def measure(app, client, case: Case):
 
 async def run(mode: str, split: str):
     sample = cases(split)
-    options = {} if mode == "phase5" else {"workflow": mode}
+    options = {"workflow": mode}
     app = main.create_app(
         tokens={"owner": "CUS-011", "other": "CUS-012"}, handbook=True, **options
     )

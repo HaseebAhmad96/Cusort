@@ -154,6 +154,7 @@ async def test_public_evidence_and_outage(model, monkeypatch):
     from backend.knowledge.store import corpus
 
     search = Mock()
+    search.index = corpus()
     section = corpus()["returns-refunds#return-window"]
     search.find.return_value = [Hit(section, 0, 0.82)]
     monkeypatch.setattr(main, "Encoder", Mock())

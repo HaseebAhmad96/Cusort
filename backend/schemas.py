@@ -47,12 +47,36 @@ class Citation(BaseModel):
     version: int
 
 
+class Lookup(BaseModel):
+    tool: ToolName
+    result: Result | SkipJsonSchema[None] = None
+
+
+class WorkflowEvent(BaseModel):
+    node: Literal[
+        "supervisor", "knowledge", "orders", "billing", "classifier", "verify"
+    ]
+    outcome: Literal[
+        "planned",
+        "ok",
+        "unavailable",
+        "partial",
+        "restricted",
+        "clarify",
+        "abstain",
+        "missing",
+    ]
+
+
 class ChatResponse(Classification):
     reply: str
     # Missing fields are omitted on the wire. Swagger UI 4 expects OpenAPI 3.0.
     tool: ToolName | SkipJsonSchema[None] = None
     result: Result | SkipJsonSchema[None] = None
     citations: list[Citation] | SkipJsonSchema[None] = None
+    lookups: list[Lookup] | SkipJsonSchema[None] = None
+    events: list[WorkflowEvent] | SkipJsonSchema[None] = None
+    review_required: bool | SkipJsonSchema[None] = None
     evidence_action: Literal["answer", "abstain", "clarify"] | SkipJsonSchema[None] = (
         None
     )
