@@ -2,6 +2,7 @@
 
 import asyncio
 import logging
+import re
 from dataclasses import dataclass
 from typing import TypedDict
 
@@ -166,7 +167,14 @@ def finish(state: State) -> State:
             raise HTTPException(503, "Support services unavailable.")
     partial = len(parts) > 1 and any(e.outcome != "ok" for e in events[1:])
     final = WorkflowEvent(node="verify", outcome="partial" if partial else "ok")
-    return {"result": combine(parts, [*events, final])}
+    result = combine(parts, [*events, final])
+    if any(isinstance(p.result, tools.Shipment) for p in parts) and re.search(
+        r"\b(?:who|which|what|name)\b.*\b(?:courier|carrier|carrying|delivering)\b|\b(?:courier|carrier)(?:'s)? name\b",
+        state["message"],
+        re.IGNORECASE,
+    ):
+        result.reply += "\n\nThe shop records do not include the courier's name."
+    return {"result": result}
 
 
 def worker(name: str):

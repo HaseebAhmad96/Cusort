@@ -58,11 +58,11 @@ def order_tasks(text: str, ref: str) -> list[Task]:
         ("get_order_status", r"\border (status|state)\b|\bstatus (of|for) ord-"),
         (
             "track_shipment",
-            r"\b(track\w*|ship\w*|deliver\w*|parcel|package|courier|where|arriv\w*)\b",
+            r"\b(track\w*|trac(?:e|ing)|ship\w*|deliver\w*|parcel|package|courier|carrier|where|arriv\w*)\b",
         ),
         (
             "get_payment_status",
-            r"\b(pay\w*|paid|bill\w*|charg\w*|disput\w*|debit\w*)\b",
+            r"\b(pay\w*|paid|bill\w*|charg\w*|disput\w*|debit\w*|received (?:the |my )?money)\b",
         ),
         (
             "check_refund_eligibility",
@@ -109,6 +109,24 @@ def enhanced(message: str) -> Plan:
         if s.strip()
     ]
     if not refs:
+        if re.search(
+            r"\bmy (parcel|package|shipment|delivery|order)\b", text
+        ) and re.search(
+            r"\b(gone out|sent|ship\w*|dispatch\w*|track\w*|arriv\w*|where|on (?:the|its) way)\b",
+            text,
+        ):
+            return ChatResponse(
+                intent="unclear", evidence_action="clarify", reply=REPLIES["tracking"]
+            )
+        if re.search(
+            r"\b(how much (?:is|are)|how much (?:does|do) .+ cost|price of|in stock|stock level)\b",
+            text,
+        ) and not re.search(
+            r"\b(shipping|delivery|fees?|refund|payment|warranty)\b", text
+        ):
+            return ChatResponse(
+                intent="unclear", evidence_action="clarify", reply=REPLIES["product"]
+            )
         if missing_subject(text):
             return clarify()
         if re.fullmatch(r"(hi|hello|hey|thanks|thank you|help)[.!? ]*", text):

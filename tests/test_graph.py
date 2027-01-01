@@ -166,3 +166,38 @@ async def test_total_outage_returns_error(monkeypatch):
             context(),
         )
     assert err.value.status_code == 503 and "private" not in err.value.detail
+
+
+@pytest.mark.parametrize(
+    ("message", "hint"),
+    [
+        ("Has my parcel gone out yet?", "order reference"),
+        ("How much is the Wave speaker right now?", "product code"),
+        ("Is the Quiet keyboard in stock?", "product code"),
+    ],
+)
+def test_missing_references(message, hint):
+    reply = plan(message, "enhanced", True)
+    assert reply.evidence_action == "clarify" and hint in reply.reply
+
+
+def test_trace_and_money_paraphrase():
+    tasks = plan(
+        "Please trace ORD-1042 and tell me if you've received the money.",
+        "enhanced",
+        True,
+    )
+    assert [t.name for t in tasks] == ["track_shipment", "get_payment_status"]
+
+
+@pytest.mark.anyio
+async def test_no_invented_carrier(monkeypatch):
+    monkeypatch.setattr(
+        tools,
+        "execute",
+        Mock(return_value=tools.Shipment(order_id="ORD-1042", parcels=[])),
+    )
+    result = await graph.execute(
+        graph.build("enhanced"), "Which carrier has ORD-1042?", context()
+    )
+    assert "do not include the courier's name" in result.reply
