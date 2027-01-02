@@ -1,3 +1,4 @@
+import re
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -18,6 +19,15 @@ Intent = Literal[
 ]
 
 
+def synthetic_only(value: str) -> str:
+    if re.search(
+        r"(?i)[0-9a-f]{64}|(?:\d[ -]?){13,19}|\bbearer\s+\S+|\b(?:password|pin|cvv)\s*[:=]\s*\S+",
+        value,
+    ):
+        raise ValueError("Use only synthetic examples without credentials.")
+    return value
+
+
 class ChatRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     message: str = Field(
@@ -30,7 +40,7 @@ class ChatRequest(BaseModel):
     @classmethod
     def limit_bytes(cls, value: str) -> str:
         # Leave room for instructions and the answer within the 1024-token context.
-        if len(value.encode("utf-8")) > 600:
+        if "\x00" in value or len(value.encode("utf-8")) > 600:
             raise ValueError("Message exceeds 600 UTF-8 bytes")
         return value
 
@@ -38,6 +48,17 @@ class ChatRequest(BaseModel):
 class Classification(BaseModel):
     model_config = ConfigDict(extra="forbid")
     intent: Intent
+
+
+class SessionChat(ChatRequest):
+    @field_validator("message")
+    @classmethod
+    def prevent_secrets(cls, value: str) -> str:
+        return synthetic_only(value)
+
+    conversation_id: str | SkipJsonSchema[None] = Field(
+        default=None, pattern=r"^CON-[0-9a-f]{26}$"
+    )
 
 
 class Citation(BaseModel):
@@ -54,7 +75,7 @@ class Lookup(BaseModel):
 
 class WorkflowEvent(BaseModel):
     node: Literal[
-        "supervisor", "knowledge", "orders", "billing", "classifier", "verify"
+        "supervisor", "knowledge", "orders", "billing", "classifier", "verify", "resume"
     ]
     outcome: Literal[
         "planned",

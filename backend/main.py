@@ -7,7 +7,8 @@ from collections import deque
 from contextlib import asynccontextmanager
 from typing import Annotated, Literal
 
-from fastapi import FastAPI, HTTPException, Request, Security
+from dotenv import dotenv_values
+from fastapi import FastAPI, Header, HTTPException, Request, Security
 from fastapi.exceptions import RequestValidationError
 from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.responses import JSONResponse
@@ -15,7 +16,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 from sqlalchemy import Engine
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from swagger_ui_bundle import swagger_ui_path
 
 from . import tools
@@ -26,7 +27,10 @@ from .knowledge.embed import Encoder
 from .knowledge.search import Search
 from .provider import Classifier, InvalidPrediction, Unavailable, local_classifier
 from .routing import INTENTS, route
-from .schemas import REPLIES, ChatRequest, ChatResponse, Error, Health
+from .schemas import REPLIES, ChatResponse, Error, Health, SessionChat
+from .support import api as support
+from .support import memory
+from .support.reviews import STAFF
 from .workflow import graph
 
 TIMEOUT = 15.0
@@ -44,6 +48,9 @@ def create_app(
     *,
     reader: Engine | None = None,
     tokens: dict[str, str] | None = None,
+    writer: Engine | None = None,
+    reviewer: Engine | None = None,
+    staff_token: str | None = None,
     handbook: bool = False,
     workflow: Literal["phase5", "basic", "enhanced"] = "enhanced",
 ) -> FastAPI:
@@ -52,6 +59,29 @@ def create_app(
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         app.state.tokens = demo_tokens() if tokens is None else tokens
+        credential = staff_token
+        if tokens is None and credential is None:
+            credential = dotenv_values(".env", interpolate=False).get(
+                "CUSORT_STAFF_TOKEN"
+            )
+        app.state.staff = (
+            {credential: STAFF}
+            if credential and len(credential) == 64 and credential.isascii()
+            else {}
+        )
+        if app.state.staff.keys() & app.state.tokens.keys():
+            raise RuntimeError("Staff and customer credentials must be distinct")
+        app.state.writer = writer
+        app.state.reviewer = reviewer
+        if tokens is None:
+            for role in ("writer", "reviewer"):
+                if getattr(app.state, role) is None:
+                    try:
+                        setattr(app.state, role, engine(role))
+                    except RuntimeError:
+                        logger.warning(
+                            "Local support role unavailable. Check backend.db.access."
+                        )
         app.state.reader = reader
         app.state.search = None
         if reader is None and (app.state.tokens or handbook):
@@ -76,17 +106,35 @@ def create_app(
                     app.state.classifier = local
                     yield
         finally:
+            for provided, pool in (
+                (writer, app.state.writer),
+                (reviewer, app.state.reviewer),
+            ):
+                if provided is None and pool is not None:
+                    pool.dispose()
             if reader is None and app.state.reader is not None:
                 app.state.reader.dispose()
 
     api = FastAPI(
         title="Cusort",
-        version="0.6.0",
+        version="0.7.0",
         lifespan=lifespan,
-        description="Synthetic shop. Authorize with a demo token for read-only order and SKU lookups. No financial actions.",
+        description="Synthetic shop. Use a shopper token for conversations and refund submissions, or staff credentials for review. Saved chat turns require an Idempotency-Key. No money moves.",
         docs_url=None,
         redoc_url=None,
     )
+    api.include_router(support.router)
+
+    @api.exception_handler(SQLAlchemyError)
+    async def database_error(request: Request, exc: SQLAlchemyError):
+        if isinstance(exc, IntegrityError):
+            return JSONResponse(
+                status_code=409, content={"detail": "Conflicting record."}
+            )
+        return JSONResponse(
+            status_code=503, content={"detail": "Support storage unavailable."}
+        )
+
     # The bundled Swagger UI 4.x renders OpenAPI 3.0 schemas.
     api.openapi_version = "3.0.3"
     api.mount("/swagger", StaticFiles(directory=swagger_ui_path), name="swagger")
@@ -107,7 +155,7 @@ def create_app(
         return JSONResponse(
             status_code=422,
             content={
-                "detail": "Send only a nonblank message of at most 500 characters and 600 UTF-8 bytes."
+                "detail": "Invalid request. Check required fields, lengths and headers in the API documentation."
             },
         )
 
@@ -125,8 +173,13 @@ def create_app(
         response_model_exclude_none=True,
     )
     async def chat(
-        body: ChatRequest,
+        body: SessionChat,
         auth: Annotated[HTTPAuthorizationCredentials | None, Security(bearer)],
+        request: Request,
+        key: Annotated[
+            str | None,
+            Header(alias="Idempotency-Key", pattern=r"^[A-Za-z0-9._-]{8,64}$"),
+        ] = None,
     ) -> ChatResponse:
         """Run a bounded workflow over scoped shop tools and public evidence."""
         provider: Classifier | None = api.state.classifier
@@ -151,6 +204,20 @@ def create_app(
                     handbook=handbook,
                     timeout=TIMEOUT,
                 )
+                if body.conversation_id:
+                    access = support.authorize(request, auth)
+                    if not key:
+                        raise HTTPException(
+                            422, "Saved messages require an Idempotency-Key."
+                        )
+                    return await memory.chat(
+                        runner,
+                        context,
+                        access.pool,
+                        body.conversation_id,
+                        body.message,
+                        key,
+                    )
                 return await graph.execute(runner, body.message, context)
             # Frozen Phase 5 comparison path. The client cannot select a workflow.
             plan = route(body.message)

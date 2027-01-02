@@ -26,7 +26,7 @@ CATALOG = [
 
 
 def snapshot(*, legacy: bool = False) -> Snapshot:
-    rows: Snapshot = {table: [] for table in db.metadata.sorted_tables}
+    rows: Snapshot = {table: [] for table in db.SHOP_TABLES}
     products = rows[db.products]
     for i, (name, price) in enumerate(CATALOG):
         products.append(
@@ -185,6 +185,16 @@ def seed(connection: sa.Connection) -> dict[str, int]:
             # Only append to the exact Phase 3 fixture, never overwrite edits.
             rows = [row for row in rows if row not in previous[table]]
         connection.execute(table.insert(), rows)
+    # Link the original synthetic ticket/request pairs on a fresh Phase 7 setup.
+    connection.execute(
+        sa.text("""
+        INSERT INTO refund_cases (refund_id, ticket_id, customer_id, order_id)
+        SELECT r.id,t.id,t.customer_id,t.order_id
+        FROM refund_requests r JOIN support_tickets t ON t.order_id=r.order_id
+        WHERE r.id LIKE 'REF-%' AND t.id=replace(r.id,'REF-','TKT-')
+        ON CONFLICT (refund_id) DO NOTHING
+    """)
+    )
     return counts
 
 

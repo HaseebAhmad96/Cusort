@@ -21,6 +21,7 @@ from backend.knowledge.search import Search
 from backend.provider import Classifier, InvalidPrediction, Unavailable
 from backend.routing import INTENTS
 from backend.schemas import REPLIES, ChatResponse, WorkflowEvent
+from backend.support.contracts import Case
 
 from .plan import Mode, Question, Task, allowed, plan
 from .verify import combine, verify
@@ -36,9 +37,11 @@ class Context:
     classifier: Classifier | None
     handbook: bool
     timeout: float
+    resume: Case | None = None
 
 
 class State(TypedDict, total=False):
+    resume_pending: bool
     message: str
     tasks: list[Task]
     parts: list[ChatResponse]
@@ -47,6 +50,8 @@ class State(TypedDict, total=False):
 
 
 def step(state: State) -> str:
+    if state.get("resume_pending"):
+        return "resume"
     if len(state["tasks"]) == len(state["parts"]):
         return "verify"
     current = state["tasks"][len(state["parts"])]
@@ -184,9 +189,33 @@ def worker(name: str):
     return run
 
 
+def resume(state: State, runtime: Runtime[Context]) -> State:
+    case = runtime.context.resume
+    if not runtime.context.owner or not case:
+        raise HTTPException(403, "No review context.")
+    text = f"Refund request {case.refund_id} for {case.order_id} is {case.status}. Ticket {case.ticket_id} is {case.ticket_status}."
+    if case.status == "approved":
+        text += " This simulated approval does not transfer money."
+    reply = ChatResponse(
+        intent="refund", reply=text, review_required=case.status == "pending"
+    )
+    return {
+        "resume_pending": False,
+        "result": reply,
+        "events": [*state["events"], WorkflowEvent(node="resume", outcome="ok")],
+    }
+
+
 def build(mode: Mode):
     async def supervisor(state: State, runtime: Runtime[Context]) -> State:
         ctx = runtime.context
+        if ctx.resume:
+            return {
+                "resume_pending": True,
+                "tasks": [],
+                "parts": [],
+                "events": [WorkflowEvent(node="supervisor", outcome="planned")],
+            }
         proposed = plan(state["message"], mode, ctx.handbook)
         if isinstance(proposed, ChatResponse):
             event = WorkflowEvent(
@@ -221,7 +250,9 @@ def build(mode: Mode):
     for name in workers:
         graph.add_node(name, worker(name))
     for name in ["supervisor", *workers]:
-        graph.add_conditional_edges(name, step, [*workers, "verify"])
+        graph.add_conditional_edges(name, step, [*workers, "verify", "resume"])
+    graph.add_node("resume", resume)
+    graph.add_edge("resume", "verify")
     graph.add_node("verify", finish)
     graph.add_edge("verify", END)
     return graph.compile()
@@ -239,6 +270,6 @@ async def execute(graph, message: str, ctx: Context) -> ChatResponse:
     except TimeoutError:
         raise HTTPException(504, "Support workflow timed out.") from None
     result = state["result"]
-    if not ctx.handbook:
+    if not ctx.handbook and ctx.resume is None:
         return result.model_copy(update={"events": None})
     return result

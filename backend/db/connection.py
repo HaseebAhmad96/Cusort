@@ -10,7 +10,9 @@ from dotenv import dotenv_values
 from sqlalchemy import URL, Connection, Engine, create_engine, text
 
 
-def engine(role: Literal["admin", "reader"], database: str = "cusort") -> Engine:
+def engine(
+    role: Literal["admin", "reader", "writer", "reviewer"], database: str = "cusort"
+) -> Engine:
     key = f"CUSORT_{role.upper()}_PASSWORD"
     password = os.environ.get(key) or dotenv_values(".env").get(key)
     if not password:

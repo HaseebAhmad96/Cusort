@@ -128,3 +128,95 @@ support_tickets = sa.Table(
         ["order_id", "customer_id"], ["orders.id", "orders.customer_id"]
     ),
 )
+
+
+# The original eight fixtures are independent of application history.
+SHOP_TABLES = tuple(metadata.sorted_tables)
+refund_requests.append_constraint(
+    sa.UniqueConstraint("id", "order_id", name="uq_refund_order")
+)
+support_tickets.append_constraint(
+    sa.UniqueConstraint("id", "order_id", "customer_id", name="uq_ticket_owner")
+)
+
+
+def recorded_at() -> sa.Column:
+    return sa.Column(
+        "created_at",
+        sa.DateTime(timezone=True),
+        nullable=False,
+        server_default=sa.func.now(),
+    )
+
+
+conversations = sa.Table(
+    "conversations",
+    metadata,
+    identifier(),
+    sa.Column("customer_id", sa.ForeignKey("customers.id"), nullable=False, index=True),
+    sa.Column("request_key", sa.String(64)),
+    recorded_at(),
+    sa.UniqueConstraint("id", "customer_id", name="uq_conversation_owner"),
+    sa.UniqueConstraint(
+        "customer_id", "request_key", name="uq_customer_conversation_key"
+    ),
+)
+
+turns = sa.Table(
+    "conversation_turns",
+    metadata,
+    sa.Column("id", sa.BigInteger, primary_key=True),
+    sa.Column("conversation_id", sa.String(32), nullable=False, index=True),
+    sa.Column("customer_id", sa.String(32), nullable=False),
+    sa.Column("message", sa.String(500), nullable=False),
+    sa.Column("response", sa.JSON, nullable=False),
+    sa.Column("request_key", sa.String(64)),
+    recorded_at(),
+    sa.UniqueConstraint("conversation_id", "request_key", name="uq_turn_key"),
+    sa.ForeignKeyConstraint(
+        ["conversation_id", "customer_id"],
+        ["conversations.id", "conversations.customer_id"],
+    ),
+)
+
+cases = sa.Table(
+    "refund_cases",
+    metadata,
+    sa.Column("refund_id", sa.String(32), primary_key=True),
+    sa.Column("ticket_id", sa.String(32), nullable=False, unique=True),
+    sa.Column("order_id", sa.String(32), nullable=False, index=True),
+    sa.Column("customer_id", sa.String(32), nullable=False),
+    sa.Column("conversation_id", sa.String(32)),
+    sa.ForeignKeyConstraint(
+        ["conversation_id", "customer_id"],
+        ["conversations.id", "conversations.customer_id"],
+    ),
+    sa.ForeignKeyConstraint(
+        ["refund_id", "order_id"], ["refund_requests.id", "refund_requests.order_id"]
+    ),
+    sa.ForeignKeyConstraint(
+        ["ticket_id", "order_id", "customer_id"],
+        [
+            "support_tickets.id",
+            "support_tickets.order_id",
+            "support_tickets.customer_id",
+        ],
+    ),
+)
+
+audit = sa.Table(
+    "audit_events",
+    metadata,
+    sa.Column("id", sa.BigInteger, primary_key=True),
+    sa.Column(
+        "refund_id", sa.ForeignKey("refund_cases.refund_id"), nullable=False, index=True
+    ),
+    sa.Column("actor", sa.String(32), nullable=False),
+    sa.Column("event", sa.String(32), nullable=False),
+    sa.Column("previous", sa.String(16)),
+    sa.Column("current", sa.String(16), nullable=False),
+    sa.Column("reason", sa.String(200)),
+    sa.Column("decision_key", sa.String(64)),
+    recorded_at(),
+    sa.UniqueConstraint("actor", "decision_key", name="uq_staff_decision_key"),
+)
