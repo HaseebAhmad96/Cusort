@@ -55,3 +55,11 @@ Run [LangGraph](https://pypi.org/project/langgraph/1.3.6/) locally with Python 3
 Keep the existing Phase 5 router as a server-selected comparison. Compare a basic supervisor that uses Qwen to route general messages with a sequential graph that plans bounded reads from explicit references and independent questions. Both use the same authenticated tools, embedding model, corpus and local classifier. The enhanced path handles common requests deterministically and reserves classification for a short list of generic utterances. This makes routes auditable and limits cost. It also makes behavior sensitive to phrasing. No independent generative model per worker or autonomous financial actions.
 
 An agent can recommend review. Durable staff assignment and idempotent decisions require separate approval in Phase 7.
+
+## Phase 7 persistent approvals
+
+Use the existing PostgreSQL server and a pair of limited application roles. Keep administrative credentials for setup and migrations. Trusted bearer credentials distinguish two demo shoppers and one reviewer. No new hosted service is involved. The single local staff identity is insufficient for public deployment.
+
+Store three turns of working context per read while retaining complete history. Recover a durable business case from linked request and ticket records. Avoid duplicating business state in a second checkpoint store. Re-entry occurs on a follow-up request. This design supports the current workflow but cannot resume arbitrary instructions mid-execution.
+
+Apply the inclusive deadline at submission so queue time cannot invalidate a timely request. Recheck current ownership, payment status, totals, delivery evidence and prior requests before staff approval. Record explicit reasons and terminal status in one transaction. Standard approvals exclude exceptions and disputes. Only synthetic outcomes exist.

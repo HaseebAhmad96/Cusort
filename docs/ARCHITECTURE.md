@@ -149,3 +149,25 @@ flowchart TD
 ```
 
 The [orchestration walkthrough](ORCHESTRATION.md) describes the current API. The earlier diagrams document previous stages. Each specialist is a bounded graph node with an allowlist of operations. State contains the message, plan, partial responses and events. A separate immutable runtime context supplies validated identity and local dependencies. No checkpoint is stored. LangGraph conditional edges advance the task cursor. An authorization or verification failure stops the run. A service outage can yield partial evidence.
+
+## Phase 7 durable state
+
+```mermaid
+flowchart TD
+  C[Authenticated shopper] --> Chat[Saved chat]
+  Chat --> H[(Conversation turns)]
+  Chat --> G[LangGraph]
+  C --> S[Explicit confirmed submission]
+  S --> V[Check ownership, deadline, captured amount and prior cases]
+  V --> T[(Pending request, waiting ticket and audit)]
+  A[Authenticated staff] --> R[Lock and revalidate]
+  T --> R
+  R --> D[(Decision, resolved ticket and audit)]
+  D --> F[Next scoped status question]
+  F --> G
+  G --> Output[Verified response]
+```
+
+The graph has no write tool. A [dedicated API](APPROVALS.md) owns the transitions. The database stores an atomic pair of customer input and assistant response per turn. A bounded window resolves prior references from verified results. Explicit IDs take priority. A new request verifies access again. Foreign keys link the same shopper to the conversation, order and ticket. The refund and ticket statuses are the persistent workflow state. A fresh graph invocation can enter the resume node using a single matching case supplied through trusted runtime context.
+
+The writer never holds an open transaction across model inference. A cursor check and transaction lock prevent a stale response from being appended after another turn. Retry conflicts with a fresh read. The API supports one active chat per worker.

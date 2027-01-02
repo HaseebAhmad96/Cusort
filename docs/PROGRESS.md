@@ -49,6 +49,13 @@
 - A separate live check revealed four paraphrase gaps. Corrected missing-reference handling, payment and tracking vocabulary and disclosure of missing carrier data. Verified the fixes with a temporary HTTP server, then shut it down. All 100 tests passed with PostgreSQL enabled. Alembic reported no drift.
 - No sensitive writes, persistent sessions or new external services. The original 80 conversation cases remain reserved for Phase 9.
 
+## Phase 7 complete
+
+- Migrated the local demo to 0004 with separate shopper and staff database roles. Linked all 12 original request and ticket pairs without changing the original decisions.
+- Added persisted conversation turns, bounded follow-ups, ticket history, confirmed submissions, a staff queue, evidence revalidation, audit events and a LangGraph resume node. See [setup and example](APPROVALS.md).
+- All 128 tests passed with PostgreSQL enabled. Alembic reported no drift. A temporary shop and two sequential live servers verified persistence, denial of cross-customer reads, approval and audit history. The temporary shop was removed.
+- The [reference checks](EVALUATION.md#phase-7-verification) reached 16/16 after a vocabulary correction. The original 80 held-out conversation cases remain reserved. No new external service or real payment processing.
+
 ## Next gate
 
-Await explicit Phase 7 approval. Plan isolated conversation persistence, role-bound staff approval, revalidation, audit records and idempotency before implementing any sensitive writes.
+Await Phase 8 planning and approval for the React and TypeScript customer and staff dashboard. Show real workflow events, ticket history and pending decisions. Keep local credentials off the public web.

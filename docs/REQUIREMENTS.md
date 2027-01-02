@@ -46,3 +46,7 @@ Verify local weights, encode all sections, enforce restricted reads and synchron
 ## Phase 6 acceptance
 
 Freeze 60 new workflow scenarios before tuning. Compare the Phase 5 endpoint with a single-specialist graph and a bounded enhanced graph on identical local fixtures. Keep authentication, ownership and writes outside model control. Exercise multi-intent routing, redacted traces, clarification, unsupported questions, wrong references, outages and budgets. Report routing, tool choice, completion, model calls and latency with denominators and missed targets. Preserve the original 80 held-out conversations.
+
+## Phase 7 acceptance
+
+Persist customer-scoped conversations and follow-up context while keeping stateless chat available. Require confirmed submissions, deterministic revalidation, reviewer credentials and a reason for each decision. Commit ticket and audit writes atomically. Replay identical operations safely and reject changed payloads or competing terminal decisions. Verify restart, customer isolation, payment changes, rollback and audit history on local synthetic data. Never initiate a real payment.

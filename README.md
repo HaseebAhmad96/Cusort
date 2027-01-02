@@ -2,9 +2,13 @@
 
 **Can a support assistant choose a safe next step for an online shopper?**
 
-Cusort is an independent AI engineering portfolio project by Haseeb Ahmad. It tracks simulated orders and answers handbook questions with citations. The human approval workflow is planned.
+Cusort is an independent AI engineering portfolio project by Haseeb Ahmad. It tracks simulated orders and answers handbook questions with citations. Customers can save conversations, submit simulated refund requests and follow up after a staff decision.
 
 The **local FastAPI demo** now checks orders, shipments, stock, payment status and refund eligibility against a synthetic PostgreSQL shop. No tool writes financial records or approves requests. Use synthetic data only.
+
+## Try human review
+
+Follow the [Phase 7 walkthrough](docs/APPROVALS.md) to create a conversation, ask **Can I return it?** after tracking an order, and submit an explicit request. Review the evidence as a separate staff user. Restart the API and ask **What happened to my refund?** The answer comes from the linked ticket and decision. The demo uses synthetic records and never transfers funds.
 
 ## Try a multi-step request
 

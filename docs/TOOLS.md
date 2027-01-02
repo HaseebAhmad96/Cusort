@@ -6,8 +6,8 @@ Install Python dependencies using the [quick start](../README.md#quick-start). F
 
 ```powershell
 docker compose up -d --wait db
+.venv\Scripts\python -m backend.db.access
 .venv\Scripts\python -m alembic upgrade head
-.venv\Scripts\python -m backend.db.seed
 .venv\Scripts\python -m backend.demo
 .venv\Scripts\python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --no-access-log
 ```
@@ -49,4 +49,4 @@ The [tool executor](../backend/tools.py) validates the tool and reference, then 
 
 The [refund decision](../backend/refunds.py) is a whole-order simulation at **2026-02-10 12:00 UTC**. Time is fixed so examples remain reproducible. A request at delivery or up to exactly 30 elapsed days later is within the window. One microsecond later is outside it. Payment must be captured. Disputes require human review, and existing pending or approved requests block a fresh eligibility outcome. Multiple payments or split deliveries require manual review rather than guessing which transaction or delivery applies. A partial unique index independently limits each order to one pending request.
 
-An eligible result requires human approval. No tool creates tickets, submits refund requests, transfers money or contacts a human. A later workflow must revalidate eligibility at submission and record the authorized decision. Until then, an escalation message indicates the need for a person only.
+An eligible result requires human approval. The chat tools remain read-only. The [Phase 7 workflow](APPROVALS.md) uses separate authenticated endpoints for explicit submission and staff decisions.

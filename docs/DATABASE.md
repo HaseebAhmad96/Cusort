@@ -8,6 +8,7 @@ The shop supports [read-only chat tools](TOOLS.md). These instructions use Power
 uv pip install -r requirements.txt -r requirements-phase1.txt
 .venv\Scripts\python -m backend.db.init_env
 docker compose up -d --wait db
+.venv\Scripts\python -m backend.db.access
 .venv\Scripts\python -m alembic upgrade head
 .venv\Scripts\python -m backend.db.seed
 .venv\Scripts\python -m alembic check
@@ -17,7 +18,7 @@ The credential generator creates two random passwords in the ignored `.env`. It 
 
 The [Compose service](../compose.yaml) uses PostgreSQL 17 on `127.0.0.1:55433` with named volume `cusort_pgdata`. The pinned image tag was already cached on the development machine. A new machine may need an image download. Migration 0003 enables the vector extension for [handbook retrieval](KNOWLEDGE.md#local-setup). Downgrading 0003 removes the handbook table and leaves the shared extension installed. Check the port with `docker compose ps`. If unavailable, resolve any port conflict before starting.
 
-For later sessions use `docker compose up -d --wait db` and apply any new migrations. Use `docker compose stop db` to release memory while keeping records. Avoid removing the volume. Run the seed only for an empty or unchanged demo. Alembic tracks revisions in its own bookkeeping table.
+For later sessions use `docker compose up -d --wait db` and run `python -m backend.db.access` before migration 0004, then apply new migrations. Use `docker compose stop db` to release memory while keeping records. Avoid removing the volume. Run the seed only for an empty or unchanged demo. It deliberately refuses a modified shop after submissions or decisions. Alembic tracks revisions in its own bookkeeping table.
 
 ## Read one order
 
@@ -82,3 +83,9 @@ Remove-Item Env:CUSORT_TEST_DB
 The [tests](../tests/test_database.py) create a uniquely named database on the local cluster, upgrade to head, downgrade to base, upgrade again, compare metadata and exercise the seed, constraints and read policies. Only the temporary database is dropped. With the variable unset, the fixture consistency test still runs and PostgreSQL tests are skipped.
 
 For future schema changes edit [metadata](../backend/db/schema.py), generate an Alembic revision, then review the SQL and write any policy or grant changes explicitly. Schema comparison alone cannot verify row policies. Never test destructive downgrades on the demo database.
+
+## Phase 7 storage
+
+Revision 0004 links 12 seeded tickets and refunds and adds conversations, conversation turns, refund cases and audit events. Backfilling the links does not create historical staff decisions. Downgrading removes the new history and links. Exercise downgrade only on disposable databases. Cluster roles remain after a downgrade.
+
+The shopper writer uses transaction-local customer identity and row policies. It can insert pending requests, waiting tickets, cases, history and submission events. The reviewer can read linked evidence and change only status columns on pending requests and waiting tickets. Both roles can append applicable audit events. Neither can alter or delete existing audit entries. No application role can issue a payment. See the [Phase 7 access guide](APPROVALS.md) before testing.

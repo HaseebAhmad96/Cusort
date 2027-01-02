@@ -1,5 +1,7 @@
 # Phase 6 walkthrough
 
+This page describes the Phase 6 stateless path. For conversations, review queues, submissions and approval decisions added in Phase 7, use the [current walkthrough](APPROVALS.md).
+
 The customer can now ask for several related checks in one message. The local API chooses an ordered list of read tasks, verifies each result and returns one reply. The graph only lives for the duration of that request.
 
 ## Try it locally

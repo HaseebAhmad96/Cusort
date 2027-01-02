@@ -52,6 +52,7 @@ Use the [database setup](DATABASE.md#first-start) first. For an existing Phase 4
 ```powershell
 uv pip install -r requirements.txt -r requirements-phase1.txt
 docker compose up -d --wait db
+.venv\Scripts\python -m backend.db.access
 .venv\Scripts\python -m alembic upgrade head
 .venv\Scripts\python -m backend.knowledge.artifacts
 .venv\Scripts\python -m backend.knowledge.ingest
